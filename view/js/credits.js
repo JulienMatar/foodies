@@ -4,8 +4,8 @@
 
 export const DISHES = {
   "hummus": { file: "hummus.jpg", author: "Vyacheslav Argenberg", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:Lebanon,_Baalbek,_Lebanese_Hummus.jpg" },
-  "tabbouleh": { file: "tabbouleh.jpg", author: "Artusername", license: "CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:Traditional_Tabbouleh.JPG" },
-  "fattoush": { file: "fattoush.jpg", author: "smart mohsin12 from Pixabay", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Arab_Salad.jpg" },
+  "tabbouleh": { file: "tabbouleh.jpg", author: "Miansari66", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Tabouleh_1.JPG" },
+  "fattoush": { file: "fattoush.jpg", author: "Darafsh", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Wiki_loves_folklore_2025_in_Hamburg_17_04_28_727000.jpeg" },
   "baba-ghanouj": { file: "baba-ghanouj.jpg", author: "takaokun", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Baba_ganoush_and_pita.jpg" },
   "kibbeh-nayeh": { file: "kibbeh-nayeh.jpg", author: "منال شحادة", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:%D9%81%D8%B1%D8%A7%D9%83%D8%A9_%D9%84%D8%A8%D9%86%D8%A7%D9%86%D9%8A%D8%A9.jpg" },
   "shish-taouk": { file: "shish-taouk.jpg", author: "E4024", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Tavuk_%C5%9Fi%C5%9F_or_%C5%9Ei%C5%9F_tavuk.jpg" },
@@ -14,9 +14,9 @@ export const DISHES = {
   "knefeh": { file: "knefeh.jpg", author: "Theipu", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Knafeh_From_Yaffa_Knafeh.jpg" },
   "manoushe-zaatar": { file: "manoushe-zaatar.jpg", author: "Elie.ghob", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Zaatar_Mankousheh.jpg" },
   "falafel": { file: "falafel.jpg", author: "Yamashiko", license: "CC BY-SA 2.0", source: "https://commons.wikimedia.org/wiki/File:Falafel_(49728839526).jpg" },
-  "warak-enab": { file: "warak-enab.jpg", author: "Noumenon", license: "CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:Sarma.jpg" },
+  "warak-enab": { file: "warak-enab.jpg", author: "mai soori", license: "CC BY-SA 2.0", source: "https://commons.wikimedia.org/wiki/File:Burj_Al-Hamam_Lebanese_food_(28311511701).jpg" },
   "mjaddara": { file: "mjaddara.jpg", author: "AilinParsa", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Ailin13VeganRiceAndLentil.JPG" },
-  "sfiha": { file: "sfiha.jpg", author: "Bazel", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Sfiha2.jpg" },
+  "sfiha": { file: "sfiha.jpg", author: "Monica Kaneko from Sao Paulo, Brasil", license: "CC BY-SA 2.0", source: "https://commons.wikimedia.org/wiki/File:Esfihas_(5956093538).jpg" },
 };
 
 export const CITIES = {
