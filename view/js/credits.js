@@ -3,7 +3,7 @@
 // The prints are 19th-century artworks in the public domain; the photos are from Wikimedia Commons.
 
 export const DISHES = {
-  "hummus": { file: "hummus.jpg", author: "Orenrosenfeld", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg" },
+  "hummus": { file: "hummus.jpg", author: "Vyacheslav Argenberg", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:Lebanon,_Baalbek,_Lebanese_Hummus.jpg" },
   "tabbouleh": { file: "tabbouleh.jpg", author: "Artusername", license: "CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:Traditional_Tabbouleh.JPG" },
   "fattoush": { file: "fattoush.jpg", author: "smart mohsin12 from Pixabay", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Arab_Salad.jpg" },
   "baba-ghanouj": { file: "baba-ghanouj.jpg", author: "takaokun", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Baba_ganoush_and_pita.jpg" },
