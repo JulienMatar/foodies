@@ -1,7 +1,7 @@
 // Restaurants page: the tradition meter. Every place on a line from very modern to pure heritage,
 // and a Google map of where they are. ?region=id (from the road trip page) shows only that city.
 // "Near me" asks the browser for the position, then GET /api/restaurants?near=lat,lng sorts by distance.
-// each restaurant has "Show on map" (moves the map to it) and "Directions" (opens the route in Google Maps).
+// each restaurant has "Show on map" (moves the map to it) and "Directions" (the route in Google Maps, or Apple Maps on iPhone and iPad).
 
 import * as api from './api.js';
 import { CITIES } from './heritage.js';

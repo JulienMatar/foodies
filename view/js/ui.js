@@ -132,8 +132,8 @@ export function stars(rating) {
 // tradition score 1 (very modern) .. 5 (very traditional) as a 0-100% position
 export const traditionPos = (score) => ((score - 1) / 4) * 100;
 
-// ---------- Google Maps ----------
-// these are Google's public "Maps URLs": they need no API key and no account.
+// ---------- maps and directions ----------
+// Google's and Apple's public map links: they need no API key and no account.
 
 // where the restaurant is: its lat,lng from the database,
 // or its name and address when we don't have the exact spot (lat is null)
@@ -141,9 +141,20 @@ function mapPlace(r) {
   return r.lat != null ? `${r.lat},${r.lng}` : `${r.name}, ${r.address || r.region}, Lebanon`;
 }
 
-// opens Google Maps with the route to the restaurant (on a phone: the Google Maps app).
-// without "from", Google starts the route from where the visitor is right now.
+// iPhone, iPod or iPad. Recent iPads say "Macintosh" like a Mac, but a Mac has no touch screen
+export const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+// the route to the restaurant. without "from", the route starts from where the visitor is right now.
+//   iPhone and iPad -> Apple Maps (built into every iPhone). A Google Maps link there tries to open
+//                      the Google Maps app, and Safari shows an error when that app is not installed.
+//   everything else -> Google Maps (on Android: the Google Maps app)
 export function directionsUrl(r, from = null) {
+  if (isAppleMobile) {
+    const params = new URLSearchParams({ daddr: mapPlace(r), dirflg: 'd' }); // dirflg=d: by car
+    if (from) params.set('saddr', `${from.lat},${from.lng}`);
+    return `https://maps.apple.com/?${params}`;
+  }
   const params = new URLSearchParams({ api: '1', destination: mapPlace(r) });
   if (from) params.set('origin', `${from.lat},${from.lng}`);
   return `https://www.google.com/maps/dir/?${params}`;
