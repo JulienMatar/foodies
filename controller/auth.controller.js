@@ -104,7 +104,14 @@ async function googleCallback(req, res) {
   const savedState = req.cookies?.oauth_state;
   res.clearCookie('oauth_state', COOKIE_OPTIONS);
 
+  // Google sends ?error=access_denied when the visitor clicks Cancel
+  if (req.query.error) {
+    console.error('Google sign-in: Google answered', req.query.error);
+    return res.status(400).json({ error: 'Google sign-in was cancelled or refused, please try again' });
+  }
   if (!code || !state || state !== savedState) {
+    // the state cookie is missing or different: the sign-in was not started on this site, or took too long (10 minutes)
+    console.error('Google sign-in: state check failed', { hasCode: Boolean(code), hasState: Boolean(state), hasCookie: Boolean(savedState) });
     return res.status(400).json({ error: 'Google sign-in failed, please try again' });
   }
 
@@ -121,7 +128,12 @@ async function googleCallback(req, res) {
       grant_type: 'authorization_code',
     }),
   });
-  if (!tokenRes.ok) return res.status(400).json({ error: 'Google sign-in failed, please try again' });
+  if (!tokenRes.ok) {
+    // Google says why (e.g. invalid_client = wrong secret, redirect_uri_mismatch); the secret itself is never logged
+    const why = await tokenRes.json().catch(() => ({}));
+    console.error('Google sign-in: code exchange refused', tokenRes.status, why.error, why.error_description || '');
+    return res.status(400).json({ error: 'Google sign-in failed, please try again' });
+  }
   const { access_token } = await tokenRes.json();
 
   // ask Google who the user is: { sub (their Google id), email, email_verified, name }
@@ -129,7 +141,10 @@ async function googleCallback(req, res) {
     headers: { Authorization: `Bearer ${access_token}` },
     signal: AbortSignal.timeout(8000),
   });
-  if (!profileRes.ok) return res.status(400).json({ error: 'Google sign-in failed, please try again' });
+  if (!profileRes.ok) {
+    console.error('Google sign-in: profile request refused', profileRes.status);
+    return res.status(400).json({ error: 'Google sign-in failed, please try again' });
+  }
   const profile = await profileRes.json();
 
   if (!profile.email || !profile.email_verified) {

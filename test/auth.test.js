@@ -112,6 +112,13 @@ test('Google callback without a valid state is refused', async () => {
   assert.equal(typeof res.body.error, 'string');
 });
 
+test('Google callback when the visitor clicked Cancel on Google', async () => {
+  const res = await client(app.url).get('/api/auth/google/callback?error=access_denied&state=x');
+  if (res.status === 503) return; // Google sign-in is not set up on this computer
+  assert.equal(res.status, 400);
+  assert.match(res.body.error, /cancelled or refused/);
+});
+
 test('the database itself refuses capital emails, blank names and accounts with no way to log in', async () => {
   const tries = [
     ["INSERT INTO users (name, email, password_hash) VALUES ('X', 'Big@x.com', 'h')", 'users_email_lowercase_check'],
