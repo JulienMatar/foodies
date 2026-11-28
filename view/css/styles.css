@@ -94,6 +94,7 @@ h2 .ar, h3 .ar { white-space: nowrap; }
 .btn-red:hover { background: var(--red-dark); }
 .btn-ghost { border: 1.5px solid var(--line-2); color: var(--ink); background: var(--card); }
 .btn-ghost:hover { border-color: var(--ink-2); }
+.btn-google .google-g { flex: none; width: 18px; height: 18px; }   /* Google's "G" keeps its own colours and size */
 .btn-sm { min-height: 42px; padding: 0 18px; font-size: 14px; }
 .dark .btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
 .dark .btn-ghost:hover { border-color: #fff; }
