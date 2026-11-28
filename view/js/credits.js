@@ -10,7 +10,7 @@ export const DISHES = {
   "baba-ghanouj": { file: "baba-ghanouj.jpg", author: "takaokun", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Baba_ganoush_and_pita.jpg" },
   "kibbeh-nayeh": { file: "kibbeh-nayeh.jpg", author: "منال شحادة", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:%D9%81%D8%B1%D8%A7%D9%83%D8%A9_%D9%84%D8%A8%D9%86%D8%A7%D9%86%D9%8A%D8%A9.jpg" },
   "shish-taouk": { file: "shish-taouk.jpg", author: "E4024", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Tavuk_%C5%9Fi%C5%9F_or_%C5%9Ei%C5%9F_tavuk.jpg" },
-  "sayadieh": { file: "sayadieh.jpg", author: "young shanahan", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Fish_Sayadieh.jpg" },
+  "sayadieh": { file: "sayadieh.jpg", author: "Peter Nehmeh's family", license: "used with permission", source: null },
   "mloukhieh": { file: "mloukhieh.jpg", author: "El Mono Español", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Mlokhia_with_rice.jpg" },
   "knefeh": { file: "knefeh.jpg", author: "Theipu", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Knafeh_From_Yaffa_Knafeh.jpg" },
   "manoushe-zaatar": { file: "manoushe-zaatar.jpg", author: "Elie.ghob", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Zaatar_Mankousheh.jpg" },

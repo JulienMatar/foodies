@@ -43,7 +43,7 @@ export function icon(name, className = 'icon') {
 
 // browsers keep photos 7 days (see app.js). When you replace a photo with one of the same name,
 // change this date: the address changes (?v=...), so every browser downloads the new photo at once.
-const PHOTO_VERSION = '2026-11-28d';
+const PHOTO_VERSION = '2026-11-28e';
 
 export function dishImg(dish, className = 'dish-img') {
   const photo = dish.slug && DISH_PHOTOS[dish.slug];
@@ -58,18 +58,23 @@ export function cityImg(slug, alt, className = 'city-img') {
   return `<img class="${className}" src="img/photos/cities/${photo.file}?v=${PHOTO_VERSION}" alt="${esc(alt)}" loading="lazy" width="1200" height="900">`;
 }
 
-// "Photo: author, license" under a picture (most free licenses ask for it)
+// "Photo: author, license" under a picture (most free licenses ask for it).
+// the license links to the photo's page; our own photos have no page (source: null), so no link
+const creditLicense = (c) => (c.source
+  ? `<a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.license)}</a>`
+  : esc(c.license));
+
 export function photoCredit(kind, slug) {
   const photo = (kind === 'city' ? CITY_PHOTOS : DISH_PHOTOS)[slug];
   if (!photo) return '';
-  return `<p class="credit">Photo: ${esc(photo.author)}, <a href="${esc(photo.source)}" target="_blank" rel="noopener">${esc(photo.license)}</a></p>`;
+  return `<p class="credit">Photo: ${esc(photo.author)}, ${creditLicense(photo)}</p>`;
 }
 
 // the full list in the footer of every page
 function renderCredits() {
   const list = document.getElementById('creditList');
   if (!list) return;
-  const line = (what, c) => `<li>${what}: ${esc(c.author)}, <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.license)}</a></li>`;
+  const line = (what, c) => `<li>${what}: ${esc(c.author)}, ${creditLicense(c)}</li>`;
   const name = (slug) => capitalize(slug.replace(/-/g, ' '));
   list.innerHTML = [
     ...Object.values(PRINTS).map((p) => line(esc(p.title), p)),
