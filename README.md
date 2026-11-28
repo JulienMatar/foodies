@@ -166,6 +166,6 @@ It can also delete the sample users maya and tom. Run it again any time to chang
 ## Pictures and credits
 
 The scenes of Lebanon are 19th-century prints in the public domain (`view/img/prints/`), blended into the page but never repainted.
-The city and dish photos are from Wikimedia Commons under free licenses (`view/img/photos/`).
+The city and dish photos are from Wikimedia Commons and Flickr under free licenses (`view/img/photos/`); two are CC BY-NC (non-commercial use only).
 Authors and licenses are in `view/js/credits.js`, shown under each photo and in the footer: **keep them when you change a photo**
 (CC BY and CC BY-SA require them). The city stories and traditions are in `view/js/heritage.js`.

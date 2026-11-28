@@ -43,7 +43,7 @@ export function icon(name, className = 'icon') {
 
 // browsers keep photos 7 days (see app.js). When you replace a photo with one of the same name,
 // change this date: the address changes (?v=...), so every browser downloads the new photo at once.
-const PHOTO_VERSION = '2026-11-28c';
+const PHOTO_VERSION = '2026-11-28d';
 
 export function dishImg(dish, className = 'dish-img') {
   const photo = dish.slug && DISH_PHOTOS[dish.slug];
