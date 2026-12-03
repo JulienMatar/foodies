@@ -299,7 +299,7 @@ function renderAccount(user) {
   if (!box) return;
   // admins also get a link to the dashboard (the API checks the role again, this link only shows the way)
   const admin = user?.role === 'admin'
-    ? `<a class="icon-btn" href="admin.html" title="Admin dashboard" aria-label="Admin dashboard">${icon('chart', 'icon icon-sm')}</a>`
+    ? `<a class="icon-btn" href="admin.html" title="Admin: dashboard and catalog" aria-label="Admin: dashboard and catalog">${icon('chart', 'icon icon-sm')}</a>`
     : '';
   box.innerHTML = user
     ? `${admin}<a class="btn btn-ghost btn-sm" href="favorites.html" title="My favorites">${icon('heart', 'icon icon-sm')}${esc(user.name.split(' ')[0])}</a>
@@ -453,6 +453,31 @@ async function submitAuth(e) {
 // ---------- toasts ----------
 
 let toastHost;
+
+// Edit / Delete buttons under the title of a dish or restaurant page, for admins only.
+// options: { kind: 'dish' | 'restaurant', id, name, warning, remove: (id) => Promise, back: 'dishes.html' }
+// called again after signing in or out, so it removes the old bar first
+export async function showAdminBar(heading, { kind, id, name, warning, remove, back }) {
+  document.querySelector('.admin-bar')?.remove();
+  const user = await getUser();
+  if (user?.role !== 'admin' || !heading) return; // the server refuses non-admins anyway
+
+  heading.insertAdjacentHTML('afterend', `
+    <div class="admin-bar">
+      <span class="pill pill-gold">Admin</span>
+      <a class="btn btn-ghost btn-sm" href="admin.html#${kind}-${id}">Edit</a>
+      <button class="btn btn-ghost btn-sm btn-danger" type="button" data-admin-delete>Delete</button>
+    </div>`);
+  document.querySelector('[data-admin-delete]').addEventListener('click', async () => {
+    if (!confirm(`Delete ${name}? ${warning} It cannot be undone.`)) return;
+    try {
+      await remove(id);
+      location.href = back;
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+}
 
 export function toast(message, type = 'error') {
   if (!toastHost) {

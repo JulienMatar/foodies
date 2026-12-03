@@ -3,7 +3,7 @@
 import * as api from './api.js';
 import { CITIES } from './heritage.js';
 import {
-  initNav, initCurrency, toast, reveal, getUser, openSignIn,
+  initNav, initCurrency, toast, reveal, getUser, openSignIn, showAdminBar,
   esc, icon, price, priceLevel, styleBadge, stars, traditionPos, dishImg, cityImg, arabic, photoCredit,
 } from './ui.js';
 
@@ -44,6 +44,7 @@ async function load() {
     currentDish = dish;
     renderDish(dish, fav);
     renderMakers('authentic');
+    adminBar(dish);
   } catch (err) {
     toast(err.message);
     notFound(err.message);
@@ -169,8 +170,17 @@ async function toggleFavorite(dish) {
   }
 }
 
-// signing in or out from the nav updates the heart
+// admins get Edit / Delete under the name (Edit opens admin.html on this dish's form)
+function adminBar(d) {
+  showAdminBar(document.querySelector('#dishHero h1'), {
+    kind: 'dish', id: d.id, name: d.name_en, remove: api.deleteDish, back: 'dishes.html',
+    warning: 'This also removes it from every menu and from favorites.',
+  });
+}
+
+// signing in or out from the nav updates the heart and the admin buttons
 document.addEventListener('foodies:user', async () => {
+  if (currentDish) adminBar(currentDish);
   if (currentDish && $('fav')) setFavButton(await isFavorite(currentDish.id));
 });
 

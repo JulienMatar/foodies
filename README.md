@@ -12,7 +12,9 @@ Web Programming 1 project by Julien Matar, Peter Nehmeh and Freddy Rayess.
 - **Restaurants:** 8 real restaurants with their menus, a tradition meter from very modern to pure heritage, a Google map, directions and "Near me".
 - **Accounts:** sign up, sign in (email or Google), favorite dishes, write and edit reviews.
 - **Ask Teta:** a chatbot that answers with OpenAI, using only the facts in our database, and falls back to built-in rules.
-- **Admin dashboard:** site numbers, most saved dishes, best rated places, the questions asked to Teta.
+- **Admin dashboard** (`admin.html`, the chart icon in the top bar): site numbers, most saved dishes, best rated places, the questions asked to Teta,
+  and the catalog manager: add, edit and delete restaurants and dishes, and manage each restaurant's menu (prices, availability).
+  Admins also get Edit / Delete buttons on every dish and restaurant page.
 - **Extras:** dish of the day from Beirut's weather, prices in USD / LBP / EUR with live exchange rates.
 
 Built with Node.js, Express 5 and PostgreSQL. No front-end framework: plain HTML, CSS and JavaScript in `view/`.
@@ -60,7 +62,7 @@ A request goes through `app.js` → `routes/` → `middlewares/` (checks) → `c
 | `modules/` | the SQL queries (`db.js` is the shared connection pool) |
 | `utils/` | `helper1` login cookie (JWT), `helper2` weather (Open-Meteo, wttr.in as backup), `helper3` exchange rates, `helper4` Ask Teta with OpenAI, `helper5` Ask Teta without AI |
 | `db/` | `schema.sql` (9 tables), `seed.sql`, `setup.js`, `set-admin.js`, `foodies.dbml` (the ER diagram for https://dbdiagram.io) |
-| `view/` | the website: one HTML page and one script per page; shared code in `js/ui.js` and `js/api.js` |
+| `view/` | the website: one HTML page and one script per page; shared code in `js/ui.js` and `js/api.js`; the admin catalog manager in `js/catalog.js` |
 | `test/` | the automated tests |
 | `project_design/` | the ER diagram and the endpoint list (PDF and PNG) |
 

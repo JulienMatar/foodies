@@ -5,7 +5,7 @@
 import * as api from './api.js';
 import { CITIES } from './heritage.js';
 import {
-  initNav, initCurrency, toast, reveal, getUser, openSignIn,
+  initNav, initCurrency, toast, reveal, getUser, openSignIn, showAdminBar,
   esc, icon, price, priceLevel, styleBadge, stars, traditionPos, dishImg, cityImg, arabic, photoCredit,
   directionsUrl, mapEmbedUrl,
 } from './ui.js';
@@ -33,6 +33,7 @@ async function load() {
     renderHero(restaurant);
     renderMenu(restaurant.menu);
     renderReviews();
+    adminBar(restaurant);
   } catch (err) {
     toast(err.message);
     notFound(err.message);
@@ -295,9 +296,20 @@ $('reviewList').addEventListener('click', async (e) => {
   }
 });
 
+// admins get Edit / Delete under the name (Edit opens admin.html on this restaurant's form)
+let shown = null; // the restaurant on screen
+function adminBar(r) {
+  shown = r;
+  showAdminBar(document.querySelector('#restHero h1'), {
+    kind: 'restaurant', id: r.id, name: r.name, remove: api.deleteRestaurant, back: 'restaurants.html',
+    warning: 'This also deletes its reviews and menu.',
+  });
+}
+
 // signing in or out from the nav shows or hides the Edit / Delete buttons
 document.addEventListener('foodies:user', (e) => {
   user = e.detail;
+  if (shown) adminBar(shown);
   $('reviewFormBox').innerHTML = '';
   if ($('reviewList')) renderReviews();
 });

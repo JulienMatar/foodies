@@ -809,6 +809,29 @@ legend { padding: 0; margin-bottom: 10px; color: var(--ink-2); font-size: 13px; 
 .log-table td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .log-table td:nth-child(2) { font-weight: 600; }
 .log-table .answer { color: var(--ink-2); max-width: 46ch; }
+
+/* ---------- admin: manage the catalog (catalog.js) ---------- */
+.catalog { margin-top: 72px; }
+.catalog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 36px 0 12px; }
+.catalog-head h3 { font-size: 28px; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }   /* wide tables scroll sideways on a phone */
+.catalog-table { min-width: 560px; }
+.catalog-table td { vertical-align: middle; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.row-actions .btn-sm { min-height: 36px; padding: 0 14px; }
+.btn-danger { color: var(--red); }
+.btn-danger:hover { border-color: var(--red); }
+.catalog-form { margin-bottom: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.catalog-form select { width: 100%; border-radius: var(--r-sm); background-color: #fff; border: 1.5px solid var(--line-2); font-weight: 400; letter-spacing: 0; }
+.ticks { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.ticks legend { color: var(--ink-2); font-size: 13px; font-weight: 700; letter-spacing: .5px; margin-bottom: 8px; }
+.tick { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; text-transform: capitalize; cursor: pointer; }
+.tick input, .catalog-table input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--cedar); }
+.price-input { width: 110px; min-height: 40px; padding: 0 12px; background: #fff; border: 1.5px solid var(--line-2); border-radius: var(--r-sm); }
+.menu-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; }
+.menu-add select { width: auto; flex: 1 1 220px; max-width: 360px; }
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 18px; }
 .log-pages { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: var(--muted); font-size: 14px; }
 
 /* ---------- responsive ---------- */
@@ -938,6 +961,10 @@ legend { padding: 0; margin-bottom: 10px; color: var(--ink-2); font-size: 13px; 
   .log-table thead { display: none; }
   .log-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .log-table td { display: block; border: 0; padding: 2px 0; }
+  /* the catalog tables keep their columns on a phone and scroll sideways instead */
+  .catalog-table thead { display: table-header-group; }
+  .catalog-table tr { display: table-row; padding: 0; }
+  .catalog-table td { display: table-cell; border-bottom: 1px solid var(--line); padding: 10px 10px 10px 0; }
 }
 
 @media (max-width: 560px) {

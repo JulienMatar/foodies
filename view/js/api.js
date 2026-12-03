@@ -2,11 +2,23 @@
 // The API always sends errors as { "error": "message" },
 // so request() throws an Error carrying that message.
 
+// after an admin change, skip the browser's HTTP cache for a minute
+// (the server lets browsers keep the dishes list 60 seconds), so the change shows at once
+const FRESH_KEY = 'foodies:fresh-until';
+function mustBeFresh() {
+  try {
+    return Number(localStorage.getItem(FRESH_KEY)) > Date.now();
+  } catch {
+    return false; // storage blocked (private mode): the normal cache rules apply
+  }
+}
+
 async function request(path, options = {}) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
       ...options,
+      cache: options.cache ?? (mustBeFresh() ? 'no-store' : 'default'),
       headers: { 'Content-Type': 'application/json', ...options.headers },
     });
   } catch {
@@ -163,3 +175,31 @@ export async function getRestaurantsNear(lat, lng) {
 
 export const getAdminStats = () => request('/admin/stats');
 export const getChatLogs = (page = 1, limit = 10) => request(`/admin/chat-logs?page=${page}&limit=${limit}`);
+
+// the admin page always reads the newest data, never a cached copy
+export const getFresh = (path) => request(path, { cache: 'no-store' });
+
+// every change forgets the saved lists, and the next reads skip the browser cache for a minute
+async function change(method, path, data) {
+  const result = await send(method, path, data);
+  cache.clear();
+  try {
+    localStorage.setItem(FRESH_KEY, String(Date.now() + 60 * 1000));
+  } catch {
+    // storage blocked: the change is saved anyway, it just shows after a minute
+  }
+  return result;
+}
+
+// dishes and restaurants: PUT replaces the whole record, so send every field
+export const createDish = (dish) => change('POST', '/dishes', dish);
+export const updateDish = (id, dish) => change('PUT', `/dishes/${id}`, dish);
+export const deleteDish = (id) => change('DELETE', `/dishes/${id}`);
+export const createRestaurant = (r) => change('POST', '/restaurants', r);
+export const updateRestaurant = (id, r) => change('PUT', `/restaurants/${id}`, r);
+export const deleteRestaurant = (id) => change('DELETE', `/restaurants/${id}`);
+
+// the menu: which restaurant serves which dish, at what price
+export const addMenuItem = (restaurantId, item) => change('POST', `/restaurants/${restaurantId}/dishes`, item);
+export const updateMenuItem = (restaurantId, dishId, item) => change('PUT', `/restaurants/${restaurantId}/dishes/${dishId}`, item);
+export const removeMenuItem = (restaurantId, dishId) => change('DELETE', `/restaurants/${restaurantId}/dishes/${dishId}`);

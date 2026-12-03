@@ -1,8 +1,10 @@
 // Admin dashboard: the numbers of the site and the questions asked to Teta
-// (GET /api/admin/stats and GET /api/admin/chat-logs, both admin only)
+// (GET /api/admin/stats and GET /api/admin/chat-logs, both admin only),
+// then the catalog manager (catalog.js): add, edit and delete restaurants, dishes and menus
 
 import * as api from './api.js';
 import { initNav, initCurrency, toast, getUser, openSignIn, esc } from './ui.js';
+import { initCatalog, hideCatalog } from './catalog.js';
 
 const $ = (id) => document.getElementById(id);
 const body = $('adminBody');
@@ -101,6 +103,7 @@ body.addEventListener('click', (e) => {
 
 async function load() {
   const user = await getUser();
+  if (user?.role !== 'admin') hideCatalog();
   if (!user) {
     return message('Admins only.', 'Sign in with an admin account to see the dashboard.', '<button class="btn btn-primary" type="button" data-signin-page>Sign in</button>');
   }
@@ -111,6 +114,7 @@ async function load() {
   try {
     renderStats(await api.getAdminStats());
     loadLogs();
+    await initCatalog();
   } catch (err) {
     toast(err.message);
     message("We couldn't load the dashboard.", err.message);
