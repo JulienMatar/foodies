@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Foodies</title>
+  <meta name="description" content="What Foodies keeps about you, who sees it, and how to delete it.">
+  <meta name="theme-color" content="#2E4B36">
+  <!-- the preview when someone shares the link (WhatsApp, Instagram...): the picture needs the full address -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Foodies">
+  <meta property="og:title" content="Privacy · Foodies">
+  <meta property="og:description" content="What Foodies keeps about you, who sees it, and how to delete it.">
+  <meta property="og:image" content="https://foodies-qewd.onrender.com/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/cedar.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&family=Aref+Ruqaa:wght@700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/simple.js"></script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+
+  <p class="topline">Ahla w sahla<span class="ar" lang="ar" dir="rtl">أهلا وسهلا</span>welcome to the Lebanese table</p>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Foodies home">foodies<span class="dot">.</span><span class="ar" lang="ar" dir="rtl" aria-hidden="true">فوديز</span></a>
+      <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="nav-panel" id="navPanel">
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="new.html">New here?</a></li>
+            <li><a href="dishes.html">Dishes</a></li>
+            <li><a href="road.html">Road trip</a></li>
+            <li><a href="restaurants.html">Restaurants</a></li>
+            <li><a href="traditions.html">Traditions</a></li>
+            <li><a href="chat.html">Ask Teta</a></li>
+          </ul>
+        </nav>
+        <div class="seg" role="group" aria-label="Currency">
+          <button type="button" data-cur="USD" aria-pressed="true">USD</button>
+          <button type="button" data-cur="LBP" aria-pressed="false">LBP</button>
+          <button type="button" data-cur="EUR" aria-pressed="false">EUR</button>
+        </div>
+        <div class="account" id="account">
+          <button class="btn btn-ghost btn-sm" type="button" data-signin>Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap text-page" id="main">
+    <section class="page-head" aria-labelledby="privTitle">
+      <p class="eyebrow">Privacy <span class="ar" lang="ar" dir="rtl">الخصوصية</span></p>
+      <h1 id="privTitle">What we keep about you.</h1>
+      <p class="lead">As little as we can. We show no ads, and we never sell your data. Last changed on 24 December 2026.</p>
+    </section>
+
+    <h2>What we save</h2>
+    <ul>
+      <li><strong>Your account:</strong> your name, your email, and your password as a hash (we can't read the password itself). If you sign in with Google, the id Google gives us and no password.</li>
+      <li><strong>Your reviews:</strong> everyone who is signed in can read them, with your name.</li>
+      <li><strong>Your favorites:</strong> only you see them.</li>
+      <li><strong>Your questions to Teta</strong> and her answers: the admins of the site can read them, with your name, to improve her. Don't tell her anything private.</li>
+      <li><strong>The codes we email you:</strong> a hash of the code, and for a new account the name, email and password hash you typed, until you confirm it. Codes stop working after 15 minutes, and we clear the old ones regularly.</li>
+    </ul>
+
+    <h2>What stays on your device</h2>
+    <ul>
+      <li>One cookie that keeps you signed in for 7 days, and one for 10 minutes while you sign in with Google.</li>
+      <li>The currency you picked.</li>
+    </ul>
+    <p>There are no advertising or tracking cookies of ours.</p>
+
+    <h2>Your location</h2>
+    <p>Only if you tap "Near me" and allow it. We use it once to sort the restaurants, and we don't save it.</p>
+
+    <h2>Other companies the site needs</h2>
+    <ul>
+      <li><strong>Render</strong> runs the site and <strong>Neon</strong> keeps the database. Like any host, they see technical data such as your IP address.</li>
+      <li><strong>OpenAI</strong> writes Teta's answers. It gets your question and the last messages, not your name or your email.</li>
+      <li><strong>Google</strong> shows the maps and the letters (fonts) of the site, and signs you in if you choose it. It sees your IP address.</li>
+      <li><strong>Brevo</strong> sends our emails, when emails are on. It gets your email address.</li>
+    </ul>
+
+    <h2>Delete everything</h2>
+    <p>Sign in, open <a href="favorites.html#accountSec">your account</a> and choose "Delete my account". Your account, your reviews, your favorites and your questions to Teta are deleted right away. Backups of the database can keep a copy for a short time.</p>
+
+    <h2>A question?</h2>
+    <p>Foodies is a student project by Julien Matar, Peter Nehmeh and Freddy Rayess. Write to us on <a href="https://github.com/JulienMatar/foodies/issues" target="_blank" rel="noopener">GitHub</a>. That page is public: don't put anything private there.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <p class="sahtein">Sahtein!<span class="ar" lang="ar" dir="rtl">صحتين</span></p>
+        <p>The old prints are 19th-century lithographs, engravings and watercolours of Lebanon in the public domain. The pictures of the cities and dishes are real photographs from Wikimedia Commons and Flickr, shared under free licenses and credited where they appear.</p>
+        <details class="credits" id="credits">
+          <summary>Picture credits</summary>
+          <ul id="creditList"></ul>
+        </details>
+      </div>
+      <div class="footer-inner">
+        <span class="brand">foodies<span class="dot">.</span></span>
+        <p>Web Programming 1 · Julien Matar, Peter Nehmeh, Freddy Rayess · <a href="privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

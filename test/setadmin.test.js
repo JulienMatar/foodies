@@ -60,3 +60,18 @@ test('the demo users are only deleted when asked', async () => {
   const { rows } = await app.pool.query('SELECT COUNT(*)::int AS n FROM favorites');
   assert.equal(rows[0].n, 0, 'their favorites went with them');
 });
+
+test('schema.sql and db:update can both run again on a database that already has everything', async () => {
+  const { updateDatabase } = require('../db/update');
+  const schema = require('fs').readFileSync(require('path').join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
+  await app.pool.query(schema);
+  // the columns db:update creates are the same ones as in schema.sql
+  const columns = async () => (await app.pool.query(`SELECT column_name, data_type, character_maximum_length, is_nullable, column_default
+    FROM information_schema.columns WHERE table_name = 'pending_signups' ORDER BY ordinal_position`)).rows;
+  const fromSchema = await columns();
+  await app.pool.query('DROP TABLE pending_signups');
+  await updateDatabase(app.pool);
+  await updateDatabase(app.pool);
+  assert.equal(fromSchema.length, 7);
+  assert.deepEqual(await columns(), fromSchema);
+});

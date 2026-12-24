@@ -43,7 +43,10 @@ function clearLoginCookie(res) {
 
 // the user as we send it to the client: never the password hash
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, role: user.role, created_at: user.created_at };
+  return {
+    id: user.id, name: user.name, email: user.email, role: user.role, created_at: user.created_at,
+    has_password: Boolean(user.password_hash), // false = signs in with Google only
+  };
 }
 
 module.exports = { COOKIE_NAME, COOKIE_OPTIONS, readToken, tokenVersion, setLoginCookie, clearLoginCookie, publicUser };

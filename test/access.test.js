@@ -49,11 +49,11 @@ const ROUTES = fs.readdirSync(path.join(__dirname, '..', 'routes')).flatMap((fil
     method, path: `/api${PREFIX[name] ?? `/${name}`}${route === '/' ? '' : route}`.replace(/:\w+/g, '1'),
   }));
 });
-const OPEN = ['post /api/auth/register', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
+const OPEN = ['post /api/auth/register', 'post /api/auth/verify', 'get /api/auth/email/status', 'post /api/auth/forgot', 'post /api/auth/reset', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
 
 test('without a login, every route answers 401 except the sign-in ones and /api/health', async () => {
   assert.ok(ROUTES.length >= 35, `found ${ROUTES.length} routes`);
-  const visitor = client(app.url);
+  const visitor = client(app.url.replace('127.0.0.1', '[::1]')); // the open routes count as sign-in tries
   for (const { method, path: p } of ROUTES) {
     const res = await visitor[method](p, method === 'post' || method === 'put' ? {} : undefined);
     if (OPEN.includes(`${method} ${p}`)) assert.notEqual(res.status, 401, `${method} ${p}`);
@@ -124,7 +124,7 @@ test('an email Google did not verify opens nothing', async () => {
   googleProfile = { sub: 'g-2', email: 'maya@foodies.test', email_verified: false };
   const res = await realFetch(`${app.url}/api/auth/google/callback?code=c&state=s`, { redirect: 'manual', headers: { Cookie: 'oauth_state=s' } });
   assert.equal(res.status, 400);
-  await client(app.url).login(...ACCOUNTS.maya); // her password still works
+  await client(app.url.replace('127.0.0.1', '[::1]')).login(...ACCOUNTS.maya); // her password still works
 });
 
 // 10 sign-ins per 15 minutes are allowed per address: the tests below come from another one ([::1])

@@ -2,7 +2,7 @@
 -- Run this in DBeaver, connected to the "foodies" database, then run seed.sql.
 -- WARNING: it drops the tables first, so running it again deletes all their data.
 
-DROP TABLE IF EXISTS chat_logs, favorites, reviews, restaurant_dishes, dishes, restaurants, categories, regions, users CASCADE;
+DROP TABLE IF EXISTS password_resets, pending_signups, chat_logs, favorites, reviews, restaurant_dishes, dishes, restaurants, categories, regions, users CASCADE;
 
 -- ---------- people ----------
 
@@ -18,6 +18,27 @@ CREATE TABLE users (
   CONSTRAINT users_login_method_check CHECK (password_hash IS NOT NULL OR google_id IS NOT NULL),   -- every account needs a way to log in
   CONSTRAINT users_email_lowercase_check CHECK (email = LOWER(email)),   -- the database refuses "Maya@X.com", so the same email can't exist twice
   CONSTRAINT users_name_not_blank CHECK (BTRIM(name) <> '')              -- BTRIM removes the spaces: "   " is not a name
+);
+
+-- people who registered but did not type the code we emailed them yet: no account until they do.
+-- a row lives one hour at most
+CREATE TABLE pending_signups (
+  id            UUID         PRIMARY KEY,
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  code_hash     VARCHAR(64)  NOT NULL,                -- never the code itself
+  tries         INTEGER      NOT NULL DEFAULT 0,      -- 5 wrong codes and it is over
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- "Forgot your password?": the codes sent by email. A row lives one day at most
+CREATE TABLE password_resets (
+  id         UUID        PRIMARY KEY,
+  user_id    INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash  VARCHAR(64) NOT NULL,
+  tries      INTEGER     NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ---------- lookups ----------
@@ -48,7 +69,7 @@ CREATE TABLE restaurants (
 
 CREATE TABLE dishes (
   id             SERIAL PRIMARY KEY,
-  slug           VARCHAR(40) UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),   -- short name for the photo: view/img/photos/dishes/<slug>.jpg
+  slug           VARCHAR(40) UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),   -- short name for the photo: view/img/photos/dishes/<slug>.webp
   name_en        VARCHAR(100) NOT NULL,
   name_ar        VARCHAR(100),
   description    TEXT,

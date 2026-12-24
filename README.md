@@ -46,7 +46,7 @@ Each of us pushes from our own GitHub account, through a branch and a pull reque
 | `npm run db:setup` | creates the tables and the sample data |
 | `npm run db:update` | adds what is missing to an existing database, **without deleting anything** (run it after pulling a new version) |
 | `npm run set-admin` | sets the admin's email and password, typed in the terminal (see [Admin account](#admin-account)) |
-| `npm test` | runs the 100 automated tests |
+| `npm test` | runs the 118 automated tests |
 
 **Sample accounts, on your computer only** (from `db/seed.sql`):
 `admin@foodies.test / Admin123!` (admin), `maya@foodies.test / Password123!` and `tom@foodies.test / Password123!` (users).
@@ -62,15 +62,15 @@ A request goes through `app.js` → `routes/` → `middlewares/` (checks) → `c
 | `middlewares/` | security headers, rate limits, caching, login / admin checks, input validation, JSON errors |
 | `controller/` | reads the request, calls the module, picks the status code |
 | `modules/` | the SQL queries (`db.js` is the shared connection pool) |
-| `utils/` | `helper1` login cookie (JWT), `helper2` weather (Open-Meteo, wttr.in as backup), `helper3` exchange rates, `helper4` Ask Teta with OpenAI, `helper5` Ask Teta without AI |
-| `db/` | `schema.sql` (9 tables), `seed.sql`, `setup.js`, `set-admin.js`, `foodies.dbml` (the ER diagram for https://dbdiagram.io) |
+| `utils/` | `helper1` login cookie (JWT), `helper2` weather (Open-Meteo, wttr.in as backup), `helper3` exchange rates, `helper4` Ask Teta with OpenAI, `helper5` Ask Teta without AI, `helper6` the emailed codes (Brevo) |
+| `db/` | `schema.sql` (11 tables), `seed.sql`, `setup.js`, `set-admin.js`, `foodies.dbml` (the ER diagram for https://dbdiagram.io) |
 | `view/` | the website: one HTML page and one script per page; shared code in `js/ui.js` and `js/api.js`; the admin catalog manager in `js/catalog.js` |
 | `test/` | the automated tests |
 | `project_design/` | the ER diagram and the endpoint list (PDF and PNG) |
 
 ## API
 
-37 endpoints, all JSON. Errors are always `{ "error": "message" }`.
+42 endpoints, all JSON. Errors are always `{ "error": "message" }`.
 The full list, with bodies and access rules, is in [`project_design/Foodies_Endpoints.pdf`](project_design/Foodies_Endpoints.pdf)
 (made from `Foodies_Endpoints.html`: open it in Chrome and print to PDF to update it).
 The database design is in [`project_design/Foodies_ER_Diagram.pdf`](project_design/Foodies_ER_Diagram.pdf).
@@ -82,7 +82,7 @@ Access: **Public** = no login · **User** = logged in · **Owner** = the author 
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/register`, `/login`, `/logout` · `GET /api/auth/me` · Google: `GET /api/auth/google`, `/google/callback`, `/google/status` |
+| Auth | `POST /api/auth/register`, `/verify` (the emailed code), `/login`, `/logout`, `/forgot` and `/reset` (a forgotten password), `/delete` (my account) · `GET /api/auth/me`, `/email/status` · Google: `GET /api/auth/google`, `/google/callback`, `/google/status` |
 | Dishes | `GET /api/dishes?search=&category=&vegetarian=&vegan=&gluten_free=&without=` · `GET /api/dishes/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
 | Restaurants | `GET /api/restaurants?dish=&region=&style=&sort=&near=` · `GET /api/restaurants/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
 | Menu | `GET /api/menu`: every menu line at once · Admin: `POST /api/restaurants/:id/dishes` · `PUT` and `DELETE /api/restaurants/:id/dishes/:dishId` |
@@ -112,7 +112,9 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 | Stolen passwords | bcrypt hashes (cost 10), never the password; the same message for a wrong email and a wrong password | `auth.controller.js` |
 | Password guessing | 10 sign-in / sign-up tries per 15 minutes per visitor | `middlewares/rateLimit.js` |
 | XSS | the login token is in an httpOnly cookie; the pages escape database text; a Content-Security-Policy allows only our own scripts, and only Google Maps in an `<iframe>` | `helper1.js`, `ui.js`, `security.js` |
-| Someone registers with another person's email | signing in with Google proves who owns the email: the old password and the open logins of that account stop working (email addresses are not checked at registration yet) | `users.module.js` |
+| Someone registers with another person's email | the account is created only after typing the 6-digit code we email (15 minutes, 5 tries, only its HMAC is saved). For older accounts, signing in with Google proves who owns the email: the old password and the open logins stop working | `auth.controller.js`, `signups.module.js`, `helper6.js` |
+| Someone else asks for a new password | a 6-digit code goes to the account's own email (15 minutes, 5 tries, 5 codes a day); the answer is the same for an unknown email; the old logins end | `auth.controller.js`, `resets.module.js` |
+| Personal data | `privacy.html` says what we keep; "Delete my account" removes the account, reviews, favorites and questions to Teta | `users.module.js` |
 | Copied login cookie | logging out or a new password ends the logins on every device (`users.token_version`) | `helper1.js`, `users.module.js` |
 | CSRF | `SameSite=Lax` cookie, JSON-only API, `state` check on Google sign-in | `helper1.js`, `auth.controller.js` |
 | Clickjacking | `frame-ancestors 'none'` and `X-Frame-Options: DENY` | `security.js` |
@@ -133,7 +135,7 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 
 ## Tests
 
-`npm test` runs 100 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
+`npm test` runs 118 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
 filters and sorting, accounts, the owner rules on reviews, admin actions, the dashboard, Ask Teta (with a fake OpenAI, so no key and no cost),
 the rate limits, the error answers, the security headers, the weather backup, `npm run set-admin`, and that lists don't make one SQL query per row.
 
@@ -154,7 +156,9 @@ The website runs on Render, as a normal Node server like on our computers, and t
 4. **Render:** New → Blueprint → this repository. `render.yaml` describes the service. Type in the secrets:
    `DATABASE_URL`, `OPENAI_API_KEY`, and for Google sign-in `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
    `GOOGLE_REDIRECT_URI` = `https://<our-site>/api/auth/google/callback` (the same address goes in the Google Cloud console).
-   Render generates `JWT_SECRET` itself.
+   For the codes emailed to new accounts: `BREVO_API_KEY` and `MAIL_FROM` (a free [Brevo](https://www.brevo.com) account, with that sender
+   confirmed). Without them, accounts are created without checking the email
+   and "Forgot your password?" is hidden. Render generates `JWT_SECRET` itself.
 5. **Check** `https://<our-site>/api/health` (`"database": "ok"`) and `/api/chat/status` (`"ai": true`), sign in, and try the site on a phone.
 
 Online (`NODE_ENV=production`), cookies are HTTPS-only, HSTS is on, and `middlewares/proxies.js` lists the proxies in front of us (Cloudflare, Render) so the rate limits see each visitor.
@@ -170,6 +174,11 @@ $env:DATABASE_URL="postgresql://..."; npm run db:update
 ```
 
 Close the terminal after.
+
+### Changing the address of the site
+
+The preview of a shared link needs the full address of its picture (`og:image`): replace `https://foodies-qewd.onrender.com` in `view/*.html`,
+and change `GOOGLE_REDIRECT_URI` on Render and in the Google Cloud console.
 
 ### Admin account
 

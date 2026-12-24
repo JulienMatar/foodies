@@ -8,8 +8,26 @@ try {
   // no .env file: the variables come from the host
 }
 
-// token_version: see db/schema.sql
-const UPDATES = ['ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0'];
+// what each one is for: see db/schema.sql
+const UPDATES = [
+  'ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0',
+  `CREATE TABLE IF NOT EXISTS pending_signups (
+    id            UUID         PRIMARY KEY,
+    name          VARCHAR(100) NOT NULL,
+    email         VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    code_hash     VARCHAR(64)  NOT NULL,
+    tries         INTEGER      NOT NULL DEFAULT 0,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS password_resets (
+    id         UUID        PRIMARY KEY,
+    user_id    INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code_hash  VARCHAR(64) NOT NULL,
+    tries      INTEGER     NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+];
 
 async function updateDatabase(pool) {
   for (const sql of UPDATES) await pool.query(sql);

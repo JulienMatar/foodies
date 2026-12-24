@@ -54,7 +54,7 @@ async function loadDishOfTheDay(dishes, menu) {
           <h2>${esc(dish.name_en)} ${arabic(dish.name_ar)}</h2>
           <p class="desc">${esc(dish.description)}</p>
           ${dietBadges(dish, 3)}
-          <p class="dotd-foot">${places} ${places === 1 ? 'place' : 'places'}${from !== null ? ` · from ${price(from)}` : ''} ${icon('arrow')}</p>
+          <p class="dotd-foot">${places} ${places === 1 ? 'place' : 'places'}${from !== null ? ` · from ${price(from)} (sample price)` : ''} ${icon('arrow')}</p>
         </div>
       </a>`;
     reveal(box);

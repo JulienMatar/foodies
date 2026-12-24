@@ -114,13 +114,23 @@ export async function getMe() {
 
 export const login = (email, password) => send('POST', '/auth/login', { email, password });
 export const register = (name, email, password) => send('POST', '/auth/register', { name, email, password });
+// after register answered { signup }: the 6 digits received by email
+export const verifyCode = (signup, code) => send('POST', '/auth/verify', { signup, code });
+// a forgotten password: forgot answers { reset }, then reset sends it back with the 6 digits
+export const forgotPassword = (email) => send('POST', '/auth/forgot', { email });
+export const resetPassword = (reset, code, password) => send('POST', '/auth/reset', { reset, code, password });
+// confirm = the password, or the email for an account that only uses Google
+export const deleteAccount = (confirm) => send('POST', '/auth/delete', { confirm });
 export const logout = () => send('POST', '/auth/logout');
 
 // true if the server has Google sign-in set up (GET /api/auth/google/status)
-export async function googleAvailable() {
+export const googleAvailable = () => available('/auth/google/status');
+// true if the server can send emails (needed for a forgotten password)
+export const emailAvailable = () => available('/auth/email/status');
+
+async function available(path) {
   try {
-    const res = await fetch('/api/auth/google/status');
-    return res.ok && (await res.json()).available === true;
+    return (await request(path)).available === true;
   } catch {
     return false;
   }

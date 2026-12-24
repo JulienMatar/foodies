@@ -10,6 +10,10 @@ const usersModule = require('../modules/users.module');
 // a new route is private unless it is added here
 const OPEN_ROUTES = new Set([
   'POST /auth/register',
+  'POST /auth/verify',
+  'GET /auth/email/status',
+  'POST /auth/forgot',
+  'POST /auth/reset',
   'POST /auth/login',
   'GET /auth/google',
   'GET /auth/google/status',

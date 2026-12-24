@@ -85,8 +85,10 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', utilitiesRoutes); // /api/dish-of-the-day and /api/rates
 
+// nothing matched: a page for people, JSON for the API
 app.use((req, res) => {
-  res.status(404).json({ error: 'Page Not found' });
+  if (/^\/api(\/|$)/i.test(req.path) || !['GET', 'HEAD'].includes(req.method)) return res.status(404).json({ error: 'Page Not found' });
+  res.status(404).set('Cache-Control', 'no-store').sendFile(path.join(__dirname, 'view', '404.html'), { cacheControl: false });
 });
 
 // must be last: catches the errors of all the routes above

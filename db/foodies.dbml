@@ -22,6 +22,28 @@ Table users {
   Note: 'CHECK constraints: every account needs a password_hash or a google_id; email is lowercase; name is not blank.'
 }
 
+Table pending_signups {
+  id            uuid         [pk]
+  name          varchar(100) [not null]
+  email         varchar(255) [not null]
+  password_hash varchar(255) [not null]
+  code_hash     varchar(64)  [not null, note: 'never the code itself']
+  tries         integer      [not null, default: 0, note: '5 at most']
+  created_at    timestamptz  [not null, default: `now()`]
+
+  Note: 'Registered, but the emailed code was not typed yet. Becomes a row of users, or is deleted after an hour.'
+}
+
+Table password_resets {
+  id         uuid        [pk]
+  user_id    integer     [not null]
+  code_hash  varchar(64) [not null, note: 'never the code itself']
+  tries      integer     [not null, default: 0, note: '5 at most']
+  created_at timestamptz [not null, default: `now()`]
+
+  Note: 'Codes for a forgotten password. They work for 15 minutes.'
+}
+
 // ---------- lookups ----------
 
 Table regions {
@@ -54,7 +76,7 @@ Table restaurants {
 
 Table dishes {
   id             serial       [pk]
-  slug           varchar(40)  [unique, note: 'photo file: view/img/photos/dishes/<slug>.jpg']
+  slug           varchar(40)  [unique, note: 'photo file: view/img/photos/dishes/<slug>.webp']
   name_en        varchar(100) [not null]
   name_ar        varchar(100) [note: 'Arabic name']
   description    text
