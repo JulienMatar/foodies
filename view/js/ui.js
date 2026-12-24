@@ -1,7 +1,7 @@
 // Shared UI pieces for every page: icons, nav menu, currency toggle,
 // toasts, scroll reveal and small HTML helpers.
 
-import { getRates, getMe, login, register, logout, googleAvailable } from './api.js';
+import { getRates, getMe, login, register, verifyCode, logout, googleAvailable } from './api.js';
 import { DISHES as DISH_PHOTOS, CITIES as CITY_PHOTOS, PRINTS } from './credits.js';
 
 export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -409,8 +409,13 @@ function buildDialog() {
         <span>Password</span>
         <input name="password" type="password" maxlength="72">
       </label>
+      <label class="input-field" data-code-only hidden>
+        <span>The 6-digit code</span>
+        <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      </label>
       <p class="form-error" role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-submit>Sign in</button>
+      <button class="btn btn-ghost" type="button" data-resend hidden>Send a new code</button>
       <a class="btn btn-ghost btn-google" href="/api/auth/google" data-google hidden>${GOOGLE_LOGO}Continue with Google</a>
     </form>`;
   document.body.append(el);
@@ -421,24 +426,35 @@ function buildDialog() {
   el.addEventListener('close', () => resolveDialog?.(dialogUser));
   el.querySelector('.auth-tabs').addEventListener('click', (e) => {
     const tab = e.target.closest('[data-mode]');
-    if (tab) setMode(tab.dataset.mode);
+    if (!tab) return;
+    if (mode === 'code') el.querySelector('[data-note]').hidden = true; // e.g. going back to correct the email
+    setMode(tab.dataset.mode);
   });
   el.querySelector('form').addEventListener('submit', submitAuth);
 
+  el.querySelector('[data-resend]').addEventListener('click', sendNewCode);
+
   // only show the Google button when the server has it set up
-  googleAvailable().then((ok) => { el.querySelector('[data-google]').hidden = !ok; });
+  googleAvailable().then((ok) => { hasGoogle = ok; el.querySelector('[data-google]').hidden = mode === 'code' || !ok; });
   return el;
 }
 
-let mode = 'login';
+let mode = 'login'; // 'login', 'register', or 'code' (waiting for the code sent by email)
+let hasGoogle = false;
+let signup = null; // the id of the sign-up waiting for its code
 
 function setMode(next) {
   mode = next;
   const isRegister = mode === 'register';
   dialog.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  const isCode = mode === 'code';
   dialog.querySelector('[data-register-only]').hidden = !isRegister;
-  dialog.querySelector('#authTitle').textContent = isRegister ? 'Pull up a chair.' : 'Welcome back.';
-  dialog.querySelector('[data-submit]').textContent = isRegister ? 'Create my account' : 'Sign in';
+  ['email', 'password'].forEach((name) => { dialog.querySelector(`[name="${name}"]`).closest('label').hidden = isCode; });
+  dialog.querySelector('[data-code-only]').hidden = !isCode;
+  dialog.querySelector('[data-resend]').hidden = !isCode;
+  dialog.querySelector('[data-google]').hidden = isCode || !hasGoogle;
+  dialog.querySelector('#authTitle').textContent = isCode ? 'Check your email.' : isRegister ? 'Pull up a chair.' : 'Welcome back.';
+  dialog.querySelector('[data-submit]').textContent = isCode ? 'Confirm my email' : isRegister ? 'Create my account' : 'Sign in';
   dialog.querySelector('input[name="password"]').autocomplete = isRegister ? 'new-password' : 'current-password';
   showError('');
 }
@@ -447,6 +463,33 @@ function showError(message) {
   const box = dialog.querySelector('.form-error');
   box.textContent = message;
   box.hidden = !message;
+}
+
+// the account exists only after the code: show the field for it
+function askCode(answer, email) {
+  signup = answer.signup;
+  setMode('code');
+  const note = dialog.querySelector('[data-note]');
+  note.textContent = `We sent a code to ${email}. It works for 15 minutes. Nothing? Look in the spam folder.`;
+  note.hidden = false;
+  const input = dialog.querySelector('[name="code"]');
+  input.value = '';
+  input.focus();
+}
+
+// registers again with what is still typed in the form
+async function sendNewCode(e) {
+  const fields = dialog.querySelector('form').elements;
+  e.target.disabled = true;
+  try {
+    const email = fields.email.value.trim();
+    askCode(await register(fields.name.value.trim(), email, fields.password.value), email);
+    toast('A new code is on its way.', 'info');
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    e.target.disabled = false;
+  }
 }
 
 async function submitAuth(e) {
@@ -459,6 +502,8 @@ async function submitAuth(e) {
   const password = fields.password.value;
 
   // quick checks here; the server checks everything again
+  const code = fields.code.value.replace(/\s/g, '');
+  if (mode === 'code' && !/^\d{6}$/.test(code)) return showError('Type the 6 digits from the email.');
   if (mode === 'register' && !name) return showError('Tell us your name.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('That email does not look right.');
   if (mode === 'register' && password.length < 8) return showError('Use at least 8 characters for the password.');
@@ -467,12 +512,16 @@ async function submitAuth(e) {
   const button = form.querySelector('[data-submit]');
   button.disabled = true;
   try {
-    const user = mode === 'register' ? await register(name, email, password) : await login(email, password);
+    const isNew = mode !== 'login';
+    let user;
+    if (mode === 'code') user = await verifyCode(signup, code);
+    else user = isNew ? await register(name, email, password) : await login(email, password);
+    if (user.signup) return askCode(user, email); // not an account yet
     dialogUser = user;
     form.reset();
     dialog.close();
     setUser(user);
-    toast(mode === 'register' ? `Welcome to Foodies, ${user.name}!` : `Welcome back, ${user.name}!`, 'info');
+    toast(isNew ? `Welcome to Foodies, ${user.name}!` : `Welcome back, ${user.name}!`, 'info');
   } catch (err) {
     showError(err.message);
   } finally {

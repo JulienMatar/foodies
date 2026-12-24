@@ -1,12 +1,18 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const usersModule = require('../modules/users.module');
+const signupsModule = require('../modules/signups.module');
 const { COOKIE_OPTIONS, setLoginCookie, clearLoginCookie, publicUser } = require('../utils/helper1');
+const { emailIsOn, newCode, hashCode, codeIsRight, sendCode } = require('../utils/helper6');
 
 // bcrypt "cost": the hash is computed 2^10 times, slow on purpose so stolen hashes are hard to crack
 const SALT_ROUNDS = 10;
 
+const CODES_PER_HOUR = 5; // for one email address, so nobody can fill a stranger's inbox
+
 // POST /api/auth/register { name, email, password }
+// sends a code to the email and answers 202 { signup }: the account is created by /verify.
+// if emails are not set up on this server, the account is created right away (201)
 async function register(req, res) {
   const { name, email, password } = req.body;
 
@@ -16,9 +22,41 @@ async function register(req, res) {
 
   // we never save the password itself, only its bcrypt hash
   const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
-  const user = await usersModule.create({ name: name.trim(), email, password_hash });
 
-  setLoginCookie(res, user); // logged in right after creating the account
+  if (!emailIsOn()) {
+    const user = await usersModule.create({ name: name.trim(), email, password_hash });
+    setLoginCookie(res, user); // logged in right after creating the account
+    return res.status(201).json(publicUser(user));
+  }
+
+  if ((await signupsModule.countRecent(email)) >= CODES_PER_HOUR) {
+    return res.status(429).json({ error: 'We already sent several codes to this email. Try again in an hour' });
+  }
+  const id = crypto.randomUUID();
+  const code = newCode();
+  await signupsModule.create({ id, name: name.trim(), email, password_hash, code_hash: hashCode(id, code) });
+  try {
+    await sendCode(email, code);
+  } catch (err) {
+    console.error('Sign-up email not sent:', err.message);
+    await signupsModule.remove(id);
+    return res.status(503).json({ error: "We couldn't send the email. Check the address, or try again later" });
+  }
+  res.status(202).json({ signup: id });
+}
+
+// POST /api/auth/verify { signup, code } -- the code is right: create the account and log in
+async function verify(req, res) {
+  const { signup: id, code } = req.body;
+  const signup = await signupsModule.useTry(id);
+  if (!signup || !codeIsRight(signup, code)) {
+    return res.status(400).json({ error: 'Wrong or expired code. Check it, or ask for a new one' });
+  }
+
+  // (if the email got an account in the meantime, the database refuses the second one: 409)
+  const user = await usersModule.create(signup);
+  await signupsModule.removeByEmail(signup.email);
+  setLoginCookie(res, user);
   res.status(201).json(publicUser(user));
 }
 
@@ -166,4 +204,4 @@ async function googleCallback(req, res) {
   res.redirect('/'); // back to the home page, now logged in
 }
 
-module.exports = { register, login, logout, me, googleStatus, googleStart, googleCallback };
+module.exports = { register, verify, login, logout, me, googleStatus, googleStart, googleCallback };

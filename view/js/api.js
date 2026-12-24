@@ -114,6 +114,8 @@ export async function getMe() {
 
 export const login = (email, password) => send('POST', '/auth/login', { email, password });
 export const register = (name, email, password) => send('POST', '/auth/register', { name, email, password });
+// after register answered { signup }: the 6 digits received by email
+export const verifyCode = (signup, code) => send('POST', '/auth/verify', { signup, code });
 export const logout = () => send('POST', '/auth/logout');
 
 // true if the server has Google sign-in set up (GET /api/auth/google/status)

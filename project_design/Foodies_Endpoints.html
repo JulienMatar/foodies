@@ -28,7 +28,7 @@
   .b { color: #666; font-size: 9.4px; }
   .tag { display: inline-block; font-size: 8.6px; font-weight: 700; color: #1e5a3c; border: 1px solid #1e5a3c; border-radius: 3px; padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
   .foot { margin-top: 8px; font-size: 10.5px; color: #555; }
-  @media print { .page { zoom: 0.75; } }     /* the whole table on one A4 page */
+  @media print { .page { zoom: 0.73; } }     /* the whole table on one A4 page */
 </style>
 </head>
 <body>
@@ -47,8 +47,9 @@
   <table>
     <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Purpose / body</th></tr></thead>
     <tbody>
-      <tr class="group"><td colspan="4">Auth (7)</td></tr>
-      <tr><td class="m POST">POST</td><td class="ep">/api/auth/register</td><td class="acc">Public, 10 / 15 min</td><td>Create an account and log in <span class="b">{ name, email, password 8-72 } · email saved in lowercase</span></td></tr>
+      <tr class="group"><td colspan="4">Auth (8)</td></tr>
+      <tr><td class="m POST">POST</td><td class="ep">/api/auth/register</td><td class="acc">Public, 10 / 15 min</td><td>Email a 6-digit code, answers 202 { signup } <span class="b">{ name, email, password 8-72 } · 201 and logged in if emails are off</span></td></tr>
+      <tr><td class="m POST">POST</td><td class="ep">/api/auth/verify</td><td class="acc">Public, 10 / 15 min</td><td>Create the account and log in <span class="b">{ signup, code } · 15 minutes, 5 tries</span><span class="tag">NEW</span></td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/auth/login</td><td class="acc">Public, 10 / 15 min</td><td>Log in, sets the JWT cookie <span class="b">{ email, password }</span></td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/auth/logout</td><td class="acc">User</td><td>Log out on every device <span class="b">answers 204</span></td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/auth/me</td><td class="acc">User</td><td>The logged-in user</td></tr>
@@ -105,7 +106,7 @@
       <tr><td class="m GET">GET</td><td class="ep">/api/admin/chat-logs?page=&amp;limit=</td><td class="acc">Admin</td><td>The questions asked to Teta, newest first, by pages <span class="b">limit 1-100, 20 by default</span></td></tr>
     </tbody>
   </table>
-  <p class="foot">Total: 37 endpoints, all built and covered by the automated tests (<code>npm test</code>). <b>NEW</b> = added since the Stage 3 design.</p>
+  <p class="foot">Total: 38 endpoints, all built and covered by the automated tests (<code>npm test</code>). <b>NEW</b> = added since the Stage 3 design.</p>
 </div>
 </body>
 </html>

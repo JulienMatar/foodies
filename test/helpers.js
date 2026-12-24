@@ -25,6 +25,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET && process.env.JWT_SECRET.length
   ? process.env.JWT_SECRET
   : 'test-secret-only-used-by-the-tests-0123456789';
 delete process.env.OPENAI_API_KEY; // Teta answers with her rules: the same answer every time, and free
+delete process.env.BREVO_API_KEY; // no email is sent: verify.test.js uses a fake Brevo
 process.env.NODE_ENV = 'test';
 
 // a connection to the "postgres" database, to create and delete the test databases

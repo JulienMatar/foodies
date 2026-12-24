@@ -23,6 +23,10 @@ services:
         value: gpt-4.1-mini          # small and cheap; tested with our data
       - key: CHAT_DAILY_LIMIT
         value: "300"
+      - key: BREVO_API_KEY           # the codes for new accounts; run db:update on Neon first
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
