@@ -70,7 +70,8 @@
       <tr><td class="m PUT">PUT</td><td class="ep">/api/restaurants/:id</td><td class="acc">Admin</td><td>Replace a restaurant <span class="b">same body</span></td></tr>
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/restaurants/:id</td><td class="acc">Admin</td><td>Delete a restaurant <span class="b">its menu and reviews go too</span></td></tr>
 
-      <tr class="group"><td colspan="4">Menu: which restaurant serves which dish (3)</td></tr>
+      <tr class="group"><td colspan="4">Menu: which restaurant serves which dish (4)</td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/menu</td><td class="acc">User</td><td>Every menu line of every restaurant in one answer <span class="b">restaurant_id, dish_id, price_usd, available</span><span class="tag">NEW</span></td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/restaurants/:id/dishes</td><td class="acc">Admin</td><td>Put a dish on the menu <span class="b">{ dish_id, price_usd, available }</span></td></tr>
       <tr><td class="m PUT">PUT</td><td class="ep">/api/restaurants/:id/dishes/:dishId</td><td class="acc">Admin</td><td>Change price or availability <span class="b">{ price_usd?, available? }</span></td></tr>
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/restaurants/:id/dishes/:dishId</td><td class="acc">Admin</td><td>Take a dish off the menu</td></tr>
@@ -104,7 +105,7 @@
       <tr><td class="m GET">GET</td><td class="ep">/api/admin/chat-logs?page=&amp;limit=</td><td class="acc">Admin</td><td>The questions asked to Teta, newest first, by pages <span class="b">limit 1-100, 20 by default</span></td></tr>
     </tbody>
   </table>
-  <p class="foot">Total: 36 endpoints, all built and covered by the automated tests (<code>npm test</code>). <b>NEW</b> = added since the Stage 3 design.</p>
+  <p class="foot">Total: 37 endpoints, all built and covered by the automated tests (<code>npm test</code>). <b>NEW</b> = added since the Stage 3 design.</p>
 </div>
 </body>
 </html>

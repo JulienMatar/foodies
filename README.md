@@ -46,7 +46,7 @@ Each of us pushes from our own GitHub account, through a branch and a pull reque
 | `npm run db:setup` | creates the tables and the sample data |
 | `npm run db:update` | adds what is missing to an existing database, **without deleting anything** (run it after pulling a new version) |
 | `npm run set-admin` | sets the admin's email and password, typed in the terminal (see [Admin account](#admin-account)) |
-| `npm test` | runs the 97 automated tests |
+| `npm test` | runs the 100 automated tests |
 
 **Sample accounts, on your computer only** (from `db/seed.sql`):
 `admin@foodies.test / Admin123!` (admin), `maya@foodies.test / Password123!` and `tom@foodies.test / Password123!` (users).
@@ -70,7 +70,7 @@ A request goes through `app.js` → `routes/` → `middlewares/` (checks) → `c
 
 ## API
 
-36 endpoints, all JSON. Errors are always `{ "error": "message" }`.
+37 endpoints, all JSON. Errors are always `{ "error": "message" }`.
 The full list, with bodies and access rules, is in [`project_design/Foodies_Endpoints.pdf`](project_design/Foodies_Endpoints.pdf)
 (made from `Foodies_Endpoints.html`: open it in Chrome and print to PDF to update it).
 The database design is in [`project_design/Foodies_ER_Diagram.pdf`](project_design/Foodies_ER_Diagram.pdf).
@@ -85,7 +85,7 @@ Access: **Public** = no login · **User** = logged in · **Owner** = the author 
 | Auth | `POST /api/auth/register`, `/login`, `/logout` · `GET /api/auth/me` · Google: `GET /api/auth/google`, `/google/callback`, `/google/status` |
 | Dishes | `GET /api/dishes?search=&category=&vegetarian=&vegan=&gluten_free=&without=` · `GET /api/dishes/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
 | Restaurants | `GET /api/restaurants?dish=&region=&style=&sort=&near=` · `GET /api/restaurants/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
-| Menu (admin) | `POST /api/restaurants/:id/dishes` · `PUT` and `DELETE /api/restaurants/:id/dishes/:dishId` |
+| Menu | `GET /api/menu`: every menu line at once · Admin: `POST /api/restaurants/:id/dishes` · `PUT` and `DELETE /api/restaurants/:id/dishes/:dishId` |
 | Reviews | `GET /api/restaurants/:id/reviews` · `POST` (user) · `PUT /api/reviews/:id` (owner) · `DELETE /api/reviews/:id` (owner or admin) |
 | Favorites (user) | `GET /api/favorites` · `POST` and `DELETE /api/favorites/:dishId` |
 | Lookups and utilities | `GET /api/regions`, `/categories`, `/dish-of-the-day`, `/rates`, `/health` |
@@ -133,9 +133,9 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 
 ## Tests
 
-`npm test` runs 97 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
+`npm test` runs 100 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
 filters and sorting, accounts, the owner rules on reviews, admin actions, the dashboard, Ask Teta (with a fake OpenAI, so no key and no cost),
-the rate limits, the error answers, the security headers, the weather backup and `npm run set-admin`.
+the rate limits, the error answers, the security headers, the weather backup, `npm run set-admin`, and that lists don't make one SQL query per row.
 
 Each test file creates its own empty database (`foodies_test_...`) and deletes it at the end, so the real `foodies` database is never touched.
 The tests refuse to run when `DATABASE_URL` is set, so they can't reach the live database by mistake.

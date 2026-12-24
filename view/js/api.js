@@ -67,15 +67,8 @@ export async function getRestaurantsWithScores() {
   return restaurants.map(withScores);
 }
 
-// every menu row (restaurant_dishes): { restaurant_id, dish_id, price_usd, available },
-// built from the menu that GET /api/restaurants/:id sends for each restaurant
-export async function getMenu() {
-  const restaurants = await getRestaurants();
-  const details = await Promise.all(restaurants.map((r) => getRestaurant(r.id)));
-  return details.flatMap((r) => r.menu.map((m) => ({
-    restaurant_id: r.id, dish_id: m.dish_id, price_usd: m.price_usd, available: m.available,
-  })));
-}
+// every menu line of every restaurant, in one request: { restaurant_id, dish_id, price_usd, available }
+export const getMenu = () => getCached('/menu');
 
 // the restaurants that serve a dish, with its price there (from GET /api/dishes/:id)
 export async function getDishMakers(dishId) {

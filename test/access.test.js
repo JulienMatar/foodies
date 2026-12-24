@@ -71,7 +71,7 @@ test('nothing that needs a login may be kept by a shared cache', async () => {
   const maya = client(app.url);
   await maya.login(...ACCOUNTS.maya);
   for (const p of ['/api/dishes', '/api/dishes/1', '/api/restaurants', '/api/regions', '/api/categories', '/api/favorites',
-    '/api/auth/me', '/api/chat/status', '/api/rates', '/api/dish-of-the-day', '/api/restaurants/1/reviews']) {
+    '/api/menu', '/api/auth/me', '/api/chat/status', '/api/rates', '/api/dish-of-the-day', '/api/restaurants/1/reviews']) {
     const value = (await maya.get(p)).headers.get('cache-control');
     assert.match(value, /^(no-store|private, no-cache)$/, p);
     assert.equal((await client(app.url).get(p)).headers.get('cache-control'), 'no-store', `401 of ${p}`);
