@@ -70,7 +70,7 @@ app.get('/api/health', noStore, async (req, res) => {
 // every /api route: at most 600 requests per 15 minutes per visitor
 app.use('/api', apiLimit);
 
-// every /api route below needs a login, except the sign-in routes, and is never kept by a shared cache
+// visitors can browse and sign in; every other /api route below needs a login. Nothing is kept by a shared cache
 app.use('/api', noStore, signInGate);
 
 app.use('/api/auth', authRoutes);

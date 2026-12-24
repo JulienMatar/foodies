@@ -11,7 +11,7 @@ Web Programming 1 project by Julien Matar, Peter Nehmeh and Freddy Rayess.
 - **Dishes:** 14 Lebanese dishes with photos, ingredients, allergens and diet labels; search and filter (vegan, gluten-free, "without nuts"...).
 - **Restaurants:** 8 real restaurants with their menus, a tradition meter from very modern to pure heritage, a Google map, directions and "Near me".
 - **Accounts:** sign up, sign in (email or Google), favorite dishes, write and edit reviews.
-  The dishes, the restaurants and Teta need an account; visitors see the pages with a sign-in prompt.
+  Everyone can browse the dishes, restaurants, menus and scores. Reading and writing reviews, favorites and Teta need an account.
 - **Ask Teta:** a chatbot that answers with OpenAI, using only the facts in our database, and falls back to built-in rules.
 - **Admin dashboard** (`admin.html`, the chart icon in the top bar): site numbers, most saved dishes, best rated places, the questions asked to Teta,
   and the catalog manager: add, edit and delete restaurants and dishes, and manage each restaurant's menu (prices, availability).
@@ -46,7 +46,7 @@ Each of us pushes from our own GitHub account, through a branch and a pull reque
 | `npm run db:setup` | creates the tables and the sample data |
 | `npm run db:update` | adds what is missing to an existing database, **without deleting anything** (run it after pulling a new version) |
 | `npm run set-admin` | sets the admin's email and password, typed in the terminal (see [Admin account](#admin-account)) |
-| `npm test` | runs the 118 automated tests |
+| `npm test` | runs the 119 automated tests |
 
 **Sample accounts, on your computer only** (from `db/seed.sql`):
 `admin@foodies.test / Admin123!` (admin), `maya@foodies.test / Password123!` and `tom@foodies.test / Password123!` (users).
@@ -75,7 +75,8 @@ The full list, with bodies and access rules, is in [`project_design/Foodies_Endp
 (made from `Foodies_Endpoints.html`: open it in Chrome and print to PDF to update it).
 The database design is in [`project_design/Foodies_ER_Diagram.pdf`](project_design/Foodies_ER_Diagram.pdf).
 
-Every `/api` route needs a login (401 without one), except `/api/health`, register, login and the Google sign-in routes
+Visitors can read the dishes, restaurants, menus, regions, categories, rates and the dish of the day, and use the sign-in routes and `/api/health`.
+Every other `/api` route needs a login (401 without one)
 (`signInGate` in `middlewares/auth.js`: a new route is private unless it is added to its list).
 
 Access: **Public** = no login · **User** = logged in · **Owner** = the author of the review · **Admin** = admin role.
@@ -135,7 +136,7 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 
 ## Tests
 
-`npm test` runs 118 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
+`npm test` runs 119 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
 filters and sorting, accounts, the owner rules on reviews, admin actions, the dashboard, Ask Teta (with a fake OpenAI, so no key and no cost),
 the rate limits, the error answers, the security headers, the weather backup, `npm run set-admin`, and that lists don't make one SQL query per row.
 

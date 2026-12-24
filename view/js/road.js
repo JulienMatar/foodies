@@ -3,7 +3,7 @@
 
 import * as api from './api.js';
 import { CITIES, ROAD } from './heritage.js';
-import { initNav, initCurrency, requireSignIn, toast, reveal, esc, icon, cityImg, arabic, photoCredit } from './ui.js';
+import { initNav, initCurrency, toast, reveal, esc, icon, cityImg, arabic, photoCredit } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,4 +57,4 @@ async function loadCities() {
 
 initNav();
 initCurrency();
-if (await requireSignIn('#cities')) loadCities();
+loadCities();

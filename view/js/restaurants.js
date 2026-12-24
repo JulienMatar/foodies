@@ -6,7 +6,7 @@
 import * as api from './api.js';
 import { CITIES } from './heritage.js';
 import {
-  initNav, initCurrency, requireSignIn, toast, reveal, reduceMotion,
+  initNav, initCurrency, toast, reveal, reduceMotion,
   esc, icon, priceLevel, capitalize, stars, traditionPos, cityImg,
   directionsUrl, mapEmbedUrl,
 } from './ui.js';
@@ -147,4 +147,4 @@ async function load() {
 
 initNav();
 initCurrency();
-if (await requireSignIn('#restaurants')) load();
+load();

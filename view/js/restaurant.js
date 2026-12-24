@@ -25,11 +25,10 @@ async function load() {
   }
 
   try {
-    const [restaurant, list, me] = await Promise.all([
-      api.getRestaurant(restaurantId), api.getReviews(restaurantId), getUser(),
-    ]);
+    // everyone sees the restaurant and its menu; the reviews need a login
+    user = await getUser();
+    const [restaurant, list] = await Promise.all([api.getRestaurant(restaurantId), user ? api.getReviews(restaurantId) : []]);
     reviews = list;
-    user = me;
     renderHero(restaurant);
     renderMenu(restaurant.menu);
     renderReviews();
@@ -317,7 +316,8 @@ document.addEventListener('foodies:user', (e) => {
 // last, so every listener above is attached before load() can remove the sections
 initNav();
 initCurrency();
-if (await requireSignIn('#restHero', '#menuSec', '#reviewsSec')) load();
+await requireSignIn('#reviewsSec');
+load();
 
 function notFound(message) {
   $('restHero').outerHTML = `
@@ -329,5 +329,6 @@ function notFound(message) {
       </div>
     </section>`;
   $('menuSec').remove();
+  document.querySelector('.signin-prompt')?.remove();
   $('reviewsSec').remove();
 }

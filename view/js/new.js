@@ -3,7 +3,7 @@
 
 import * as api from './api.js';
 import { TIPS, WORDS } from './heritage.js';
-import { initNav, initCurrency, requireSignIn, toast, reveal, esc, dishImg, arabic, dietBadges } from './ui.js';
+import { initNav, initCurrency, toast, reveal, esc, dishImg, arabic, dietBadges } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -37,4 +37,4 @@ $('words').innerHTML = WORDS.map((w) => `<li>${arabic(w.ar)}<strong>${esc(w.say)
 
 initNav();
 initCurrency();
-if (await requireSignIn('#starters')) loadStarters();
+loadStarters();

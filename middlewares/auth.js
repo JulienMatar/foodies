@@ -6,9 +6,16 @@
 const { COOKIE_NAME, readToken, tokenVersion } = require('../utils/helper1');
 const usersModule = require('../modules/users.module');
 
-// the routes needed to sign in (/api/health is answered before the gate, in app.js).
-// a new route is private unless it is added here
+// what a visitor can use without an account: browsing, and the routes needed to sign in
+// (/api/health is answered before the gate, in app.js). A new route is private unless it is added here
 const OPEN_ROUTES = new Set([
+  'GET /dishes',
+  'GET /restaurants',
+  'GET /menu',
+  'GET /regions',
+  'GET /categories',
+  'GET /dish-of-the-day',
+  'GET /rates',
   'POST /auth/register',
   'POST /auth/verify',
   'GET /auth/email/status',
@@ -19,6 +26,8 @@ const OPEN_ROUTES = new Set([
   'GET /auth/google/status',
   'GET /auth/google/callback',
 ]);
+// one dish or one restaurant: GET /dishes/3. Longer addresses stay private, e.g. /restaurants/3/reviews
+const OPEN_DETAILS = /^GET \/(dishes|restaurants)\/[^/]+$/;
 
 // the account is read again from the database, so a login stops working right away when
 // the account is deleted, the role changes, or token_version changes (logout, new password)
@@ -35,7 +44,8 @@ async function requireUser(req, res, next) {
 }
 
 function signInGate(req, res, next) {
-  if (OPEN_ROUTES.has(`${req.method} ${req.path}`)) return next();
+  const route = `${req.method} ${req.path}`;
+  if (OPEN_ROUTES.has(route) || OPEN_DETAILS.test(route)) return next();
   return requireUser(req, res, next);
 }
 

@@ -49,9 +49,10 @@ const ROUTES = fs.readdirSync(path.join(__dirname, '..', 'routes')).flatMap((fil
     method, path: `/api${PREFIX[name] ?? `/${name}`}${route === '/' ? '' : route}`.replace(/:\w+/g, '1'),
   }));
 });
-const OPEN = ['post /api/auth/register', 'post /api/auth/verify', 'get /api/auth/email/status', 'post /api/auth/forgot', 'post /api/auth/reset', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
+const OPEN = ['get /api/dishes', 'get /api/dishes/1', 'get /api/restaurants', 'get /api/restaurants/1', 'get /api/menu', 'get /api/regions',
+  'get /api/categories', 'get /api/dish-of-the-day', 'get /api/rates', 'post /api/auth/register', 'post /api/auth/verify', 'get /api/auth/email/status', 'post /api/auth/forgot', 'post /api/auth/reset', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
 
-test('without a login, every route answers 401 except the sign-in ones and /api/health', async () => {
+test('without a login, every route answers 401 except browsing, the sign-in ones and /api/health', async () => {
   assert.ok(ROUTES.length >= 35, `found ${ROUTES.length} routes`);
   const visitor = client(app.url.replace('127.0.0.1', '[::1]')); // the open routes count as sign-in tries
   for (const { method, path: p } of ROUTES) {
@@ -62,20 +63,40 @@ test('without a login, every route answers 401 except the sign-in ones and /api/
   assert.equal((await visitor.get('/api/health')).status, 200);
   assert.equal((await visitor.get('/api/nothing-here')).status, 401);
   // other spellings of a private or an open address do not open anything
-  for (const p of ['/api/DISHES', '/api/dishes/', '/api//dishes', '/api/auth/google/../../dishes', '/API/dishes']) {
+  for (const p of ['/api/FAVORITES', '/api/favorites/', '/api//favorites', '/api/dishes/../favorites', '/API/favorites', '/api/restaurants/1/reviews/', '/api/dishes/1/x']) {
     assert.equal((await visitor.get(p)).status, 401, p);
   }
 });
 
-test('nothing that needs a login may be kept by a shared cache', async () => {
+test('no answer of the API may be kept by a shared cache', async () => {
   const maya = client(app.url);
+  const visitor = client(app.url);
   await maya.login(...ACCOUNTS.maya);
-  for (const p of ['/api/dishes', '/api/dishes/1', '/api/restaurants', '/api/regions', '/api/categories', '/api/favorites',
-    '/api/menu', '/api/auth/me', '/api/chat/status', '/api/rates', '/api/dish-of-the-day', '/api/restaurants/1/reviews']) {
-    const value = (await maya.get(p)).headers.get('cache-control');
-    assert.match(value, /^(no-store|private, no-cache)$/, p);
-    assert.equal((await client(app.url).get(p)).headers.get('cache-control'), 'no-store', `401 of ${p}`);
+  for (const p of ['/api/dishes', '/api/dishes/1', '/api/restaurants', '/api/regions', '/api/categories', '/api/menu', '/api/rates', '/api/dish-of-the-day']) {
+    for (const who of [maya, visitor]) assert.match((await who.get(p)).headers.get('cache-control'), /^(no-store|private, no-cache)$/, p);
   }
+  for (const p of ['/api/favorites', '/api/auth/me', '/api/chat/status', '/api/restaurants/1/reviews']) {
+    assert.match((await maya.get(p)).headers.get('cache-control'), /^(no-store|private, no-cache)$/, p);
+    assert.equal((await visitor.get(p)).headers.get('cache-control'), 'no-store', `401 of ${p}`);
+  }
+});
+
+test('a visitor can browse, but not read reviews, ask Teta or change anything', async () => {
+  const visitor = client(app.url);
+  const dishes = (await visitor.get('/api/dishes')).body;
+  assert.equal(dishes.length, 14);
+  assert.ok((await visitor.get('/api/dishes/1')).body.restaurants.length > 0);
+  const place = await visitor.get('/api/restaurants/1');
+  assert.ok(place.body.menu.length > 0);
+  assert.ok(!/comment|author|email/.test(place.text), 'no names or comments of reviewers');
+  assert.equal((await visitor.get('/api/restaurants?dish=1&near=33.9,35.5')).status, 200);
+  assert.equal((await visitor.get('/api/dishes/abc')).status, 400);
+  assert.equal((await visitor.get('/api/dishes/999')).status, 404);
+
+  assert.equal((await visitor.get('/api/restaurants/1/reviews')).status, 401);
+  assert.equal((await visitor.post('/api/chat', { question: 'hi' })).status, 401);
+  assert.equal((await visitor.delete('/api/dishes/1')).status, 401);
+  assert.equal((await visitor.put('/api/restaurants/1', {})).status, 401);
 });
 
 // ---------- logins that end ----------
@@ -98,7 +119,7 @@ test('an admin who loses the role can no longer delete reviews; a deleted accoun
   await app.pool.query("UPDATE users SET role = 'user' WHERE email = 'admin@foodies.test'");
   assert.equal((await admin.delete(`/api/reviews/${review.id}`)).status, 403);
   await app.pool.query("DELETE FROM users WHERE email = 'admin@foodies.test'");
-  assert.equal((await admin.get('/api/dishes')).status, 401);
+  assert.equal((await admin.get('/api/auth/me')).status, 401);
 });
 
 // ---------- Google and an email someone else registered ----------

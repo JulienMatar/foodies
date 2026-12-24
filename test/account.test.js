@@ -50,8 +50,8 @@ test('the emailed code saves a new password, logs in, and ends the old logins', 
   assert.equal(ok.status, 200);
   assert.equal(ok.body.email, 'maya@foodies.test');
   assert.equal(ok.body.password_hash, undefined);
-  assert.equal((await api.get('/api/dishes')).status, 200);
-  assert.equal((await oldLogin.get('/api/dishes')).status, 401, 'the old login ended');
+  assert.equal((await api.get('/api/auth/me')).status, 200);
+  assert.equal((await oldLogin.get('/api/auth/me')).status, 401, 'the old login ended');
   assert.equal(await count('password_resets'), 0, 'a code works once');
 
   await assert.rejects(client(app.url).login(...ACCOUNTS.maya), /401/);

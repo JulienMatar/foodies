@@ -51,7 +51,7 @@ test('register sends a code and creates no account; the right code creates it an
   assert.equal(ok.status, 201);
   assert.equal(ok.body.email, 'sara@example.com');
   assert.equal(ok.body.password_hash, undefined);
-  assert.equal((await sara.get('/api/dishes')).status, 200);
+  assert.equal((await sara.get('/api/auth/me')).status, 200);
   assert.equal((await app.pool.query('SELECT 1 FROM pending_signups')).rowCount, 0);
   assert.equal((await sara.post('/api/auth/verify', { signup: res.body.signup, code: codeOf(mail) })).status, 400, 'a code works once');
 });

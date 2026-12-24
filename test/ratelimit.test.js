@@ -22,8 +22,8 @@ test('after 10 tries, login is refused with 429 even with the right password', a
   // registering shares the same counter
   assert.equal((await api.post('/api/auth/register', { name: 'X', email: 'x@x.co', password: 'Secret123!' })).status, 429);
 
-  // the rest of the site still answers (401: not logged in)
-  assert.equal((await api.get('/api/dishes')).status, 401);
+  // the rest of the site still answers
+  assert.equal((await api.get('/api/dishes')).status, 200);
 });
 
 test('the general API limit sends its counters', async () => {

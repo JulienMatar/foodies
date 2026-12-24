@@ -233,7 +233,7 @@ export function applyPrices(root = document) {
 
 export async function initCurrency() {
   try {
-    if (await getUser()) rates = await getRates(); // the API needs a login
+    rates = await getRates();
   } catch {
     // keep the default rates
   }
@@ -287,8 +287,8 @@ export function getUser() {
   return userPromise;
 }
 
-// the dishes, restaurants and Teta need a login (the API answers 401 without one).
-// a page calls this before loading its data, with the parts that need it, e.g. requireSignIn('#makers').
+// everyone can browse, but the reviews and Teta need a login (the API answers 401 without one).
+// a page calls this before loading its data, with the parts that need it, e.g. requireSignIn('#reviewsSec').
 // nobody logged in: those parts are replaced by a sign-in prompt, and it returns false
 export async function requireSignIn(...selectors) {
   const user = await getUser();
@@ -302,7 +302,7 @@ export async function requireSignIn(...selectors) {
   prompt.innerHTML = `
     <div class="empty">
       <h2>Sign in to see this.</h2>
-      <p>The dishes, the restaurants and Teta are for people with a Foodies account. It is free.</p>
+      <p>The reviews and Teta are for people with a Foodies account. It is free.</p>
       <button class="btn btn-primary" type="button">Sign in or create an account</button>
     </div>`;
   prompt.querySelector('button').addEventListener('click', () => openSignIn());
