@@ -1,4 +1,4 @@
-// My favorites page: the dishes the logged-in user saved (GET /api/favorites)
+// My favorites page: the dishes the logged-in user saved (GET /api/favorites), and "Delete my account"
 
 import * as api from './api.js';
 import {
@@ -13,6 +13,7 @@ let favorites = [];
 async function load() {
   const grid = $('favGrid');
   const user = await getUser();
+  showAccount(user);
 
   if (!user) {
     grid.setAttribute('aria-busy', 'false');
@@ -35,6 +36,37 @@ async function load() {
     grid.innerHTML = `<div class="empty"><h3>We couldn't load your favorites.</h3><p>${esc(err.message)}</p></div>`;
   }
 }
+
+// ---------- my account ----------
+
+function showAccount(user) {
+  $('accountSec').hidden = !user;
+  if (!user) return;
+  $('accountEmail').textContent = user.email;
+  // the site must keep its admin: the server refuses too
+  $('deleteBox').hidden = user.role === 'admin';
+  $('confirmLabel').textContent = user.has_password ? 'Your password, to be sure it is you' : 'Type your email, to be sure';
+  const input = $('deleteForm').elements.confirm;
+  input.type = user.has_password ? 'password' : 'email';
+  input.autocomplete = user.has_password ? 'current-password' : 'off';
+}
+
+$('deleteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const error = form.querySelector('.form-error');
+  const button = form.querySelector('[type="submit"]');
+  error.hidden = true;
+  button.disabled = true;
+  try {
+    await api.deleteAccount(form.elements.confirm.value);
+    location.href = 'index.html';
+  } catch (err) {
+    error.textContent = err.message;
+    error.hidden = false;
+    button.disabled = false;
+  }
+});
 
 function render() {
   const grid = $('favGrid');

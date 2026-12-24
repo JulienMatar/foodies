@@ -34,6 +34,16 @@ Table pending_signups {
   Note: 'Registered, but the emailed code was not typed yet. Becomes a row of users, or is deleted after an hour.'
 }
 
+Table password_resets {
+  id         uuid        [pk]
+  user_id    integer     [not null]
+  code_hash  varchar(64) [not null, note: 'never the code itself']
+  tries      integer     [not null, default: 0, note: '5 at most']
+  created_at timestamptz [not null, default: `now()`]
+
+  Note: 'Codes for a forgotten password. They work for 15 minutes.'
+}
+
 // ---------- lookups ----------
 
 Table regions {

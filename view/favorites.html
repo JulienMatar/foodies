@@ -54,6 +54,22 @@
       <p class="lead" id="favLead">The dishes you saved, the last one first.</p>
     </section>
     <div class="grid" id="favGrid" aria-busy="true"></div>
+    <section class="account-sec" id="accountSec" aria-labelledby="accountTitle" hidden>
+      <h2 id="accountTitle">Your account</h2>
+      <p>You are signed in as <strong id="accountEmail"></strong>. <a href="privacy.html">What we keep about you</a></p>
+      <details id="deleteBox">
+        <summary>Delete my account</summary>
+        <form id="deleteForm">
+          <p>This deletes your account, your reviews, your favorites and your questions to Teta. It cannot be undone.</p>
+          <label class="input-field">
+            <span id="confirmLabel">Your password</span>
+            <input name="confirm" type="password" maxlength="255" required>
+          </label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-ghost btn-danger" type="submit">Delete my account for ever</button>
+        </form>
+      </details>
+    </section>
   </main>
 
   <footer class="footer">
@@ -68,7 +84,7 @@
       </div>
       <div class="footer-inner">
         <span class="brand">foodies<span class="dot">.</span></span>
-        <p>Web Programming 1 · Julien Matar, Peter Nehmeh, Freddy Rayess</p>
+        <p>Web Programming 1 · Julien Matar, Peter Nehmeh, Freddy Rayess · <a href="privacy.html">Privacy</a></p>
       </div>
     </div>
   </footer>

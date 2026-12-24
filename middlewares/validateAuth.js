@@ -1,4 +1,4 @@
-// checks the body of POST /api/auth/register, /verify and /login
+// checks the body of POST /api/auth/register, /verify, /login, /forgot, /reset and /delete
 
 // simple email check: something@something.something, no spaces
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,6 +15,15 @@ const VERIFY_RULES = {
   signup: { check: (v) => typeof v === 'string' && UUID.test(v), message: 'signup must be the id given by register' },
   code: { check: (v) => typeof v === 'string' && /^\d{6}$/.test(v), message: 'The code is 6 digits' },
 };
+
+// the same rules as at registration for the new password
+const FORGOT_RULES = { email: REGISTER_RULES.email };
+const RESET_RULES = {
+  reset: { check: (v) => typeof v === 'string' && UUID.test(v), message: 'reset must be the id given by forgot' },
+  code: VERIFY_RULES.code,
+  password: REGISTER_RULES.password,
+};
+const DELETE_RULES = { confirm: { check: (v) => typeof v === 'string' && v !== '', message: 'confirm must be a string' } };
 
 const LOGIN_RULES = {
   email: { check: (v) => typeof v === 'string' && v !== '', message: 'email must be a string' },
@@ -38,5 +47,8 @@ function checkBody(rules) {
 const validateRegister = checkBody(REGISTER_RULES);
 const validateVerify = checkBody(VERIFY_RULES);
 const validateLogin = checkBody(LOGIN_RULES);
+const validateForgot = checkBody(FORGOT_RULES);
+const validateReset = checkBody(RESET_RULES);
+const validateDelete = checkBody(DELETE_RULES);
 
-module.exports = { validateRegister, validateVerify, validateLogin };
+module.exports = { validateRegister, validateVerify, validateLogin, validateForgot, validateReset, validateDelete };

@@ -49,11 +49,11 @@ const ROUTES = fs.readdirSync(path.join(__dirname, '..', 'routes')).flatMap((fil
     method, path: `/api${PREFIX[name] ?? `/${name}`}${route === '/' ? '' : route}`.replace(/:\w+/g, '1'),
   }));
 });
-const OPEN = ['post /api/auth/register', 'post /api/auth/verify', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
+const OPEN = ['post /api/auth/register', 'post /api/auth/verify', 'get /api/auth/email/status', 'post /api/auth/forgot', 'post /api/auth/reset', 'post /api/auth/login', 'get /api/auth/google', 'get /api/auth/google/status', 'get /api/auth/google/callback'];
 
 test('without a login, every route answers 401 except the sign-in ones and /api/health', async () => {
   assert.ok(ROUTES.length >= 35, `found ${ROUTES.length} routes`);
-  const visitor = client(app.url);
+  const visitor = client(app.url.replace('127.0.0.1', '[::1]')); // the open routes count as sign-in tries
   for (const { method, path: p } of ROUTES) {
     const res = await visitor[method](p, method === 'post' || method === 'put' ? {} : undefined);
     if (OPEN.includes(`${method} ${p}`)) assert.notEqual(res.status, 401, `${method} ${p}`);

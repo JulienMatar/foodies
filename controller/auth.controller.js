@@ -2,12 +2,14 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const usersModule = require('../modules/users.module');
 const signupsModule = require('../modules/signups.module');
+const resetsModule = require('../modules/resets.module');
 const { COOKIE_OPTIONS, setLoginCookie, clearLoginCookie, publicUser } = require('../utils/helper1');
 const { emailIsOn, newCode, hashCode, codeIsRight, sendCode } = require('../utils/helper6');
 
 // bcrypt "cost": the hash is computed 2^10 times, slow on purpose so stolen hashes are hard to crack
 const SALT_ROUNDS = 10;
 
+const RESETS_PER_DAY = 5;
 const CODES_PER_HOUR = 5; // for one email address, so nobody can fill a stranger's inbox
 
 // POST /api/auth/register { name, email, password }
@@ -90,6 +92,64 @@ async function me(req, res) {
     return res.status(401).json({ error: 'You need to log in' });
   }
   res.json(publicUser(user));
+}
+
+// ---------- a forgotten password ----------
+
+// GET /api/auth/email/status -- { available }: the sign-in window shows "Forgot your password?" only when emails work
+function emailStatus(req, res) {
+  res.json({ available: emailIsOn() });
+}
+
+// POST /api/auth/forgot { email } -- emails a code, answers 202 { reset }.
+// the answer is the same when nobody has this email: we don't tell strangers which emails exist
+async function forgot(req, res) {
+  if (!emailIsOn()) return res.status(503).json({ error: 'This server cannot send emails yet' });
+
+  const { email } = req.body;
+  const id = crypto.randomUUID();
+  const user = await usersModule.findByEmail(email);
+  const canSend = user && (await resetsModule.countRecent(user.id)) < RESETS_PER_DAY;
+  const code = newCode();
+  if (canSend) await resetsModule.create({ id, userId: user.id, code_hash: hashCode(id, code) });
+
+  // answer first, then send: waiting for the email would show that the account exists
+  res.status(202).json({ reset: id });
+  if (canSend) sendCode(user.email, code, true).catch((err) => console.error('Password email not sent:', err.message));
+}
+
+// POST /api/auth/reset { reset, code, password } -- saves the new password, ends the old logins, and logs in.
+// (an account made with Google gets a password too: the code proves who reads that email)
+async function reset(req, res) {
+  const { reset: id, code, password } = req.body;
+  const row = await resetsModule.useTry(id);
+  if (!row || !codeIsRight(row, code)) {
+    return res.status(400).json({ error: 'Wrong or expired code. Check it, or ask for a new one' });
+  }
+
+  const user = await usersModule.setPassword(row.user_id, await bcrypt.hash(password, SALT_ROUNDS));
+  await resetsModule.removeByUser(user.id); // the other codes stop working too
+  setLoginCookie(res, user);
+  res.json(publicUser(user));
+}
+
+// POST /api/auth/delete { confirm } -- deletes the account and everything it wrote.
+// confirm = the password, or the email for an account that only uses Google
+async function deleteAccount(req, res) {
+  const { confirm } = req.body;
+  const user = await usersModule.findById(req.user.id);
+
+  // the site must keep an admin
+  if (user.role === 'admin') return res.status(403).json({ error: 'An admin account cannot be deleted here' });
+
+  const ok = user.password_hash
+    ? await bcrypt.compare(confirm, user.password_hash)
+    : confirm.trim().toLowerCase() === user.email;
+  if (!ok) return res.status(403).json({ error: user.password_hash ? 'Wrong password' : 'That is not the email of this account' });
+
+  await usersModule.remove(user.id);
+  clearLoginCookie(res);
+  res.status(204).end();
 }
 
 // ---------- Google sign-in (OAuth 2.0) ----------
@@ -204,4 +264,6 @@ async function googleCallback(req, res) {
   res.redirect('/'); // back to the home page, now logged in
 }
 
-module.exports = { register, verify, login, logout, me, googleStatus, googleStart, googleCallback };
+module.exports = {
+  register, verify, login, logout, me, emailStatus, forgot, reset, deleteAccount, googleStatus, googleStart, googleCallback,
+};

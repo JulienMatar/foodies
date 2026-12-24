@@ -1,7 +1,7 @@
 // Shared UI pieces for every page: icons, nav menu, currency toggle,
 // toasts, scroll reveal and small HTML helpers.
 
-import { getRates, getMe, login, register, verifyCode, logout, googleAvailable } from './api.js';
+import { getRates, getMe, login, register, verifyCode, forgotPassword, resetPassword, logout, googleAvailable, emailAvailable } from './api.js';
 import { DISHES as DISH_PHOTOS, CITIES as CITY_PHOTOS, PRINTS } from './credits.js';
 
 export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +43,7 @@ export function icon(name, className = 'icon') {
 
 // browsers keep photos 7 days (see app.js). When you replace a photo with one of the same name,
 // change this date: the address changes (?v=...), so every browser downloads the new photo at once.
-const PHOTO_VERSION = '2026-11-28e';
+const PHOTO_VERSION = '2026-12-24';
 
 export function dishImg(dish, className = 'dish-img') {
   const photo = dish.slug && DISH_PHOTOS[dish.slug];
@@ -397,7 +397,7 @@ function buildDialog() {
         <button type="button" data-mode="login">Sign in</button>
         <button type="button" data-mode="register">Create account</button>
       </div>
-      <label class="input-field" data-register-only>
+      <label class="input-field">
         <span>Name</span>
         <input name="name" autocomplete="name" maxlength="100">
       </label>
@@ -406,16 +406,17 @@ function buildDialog() {
         <input name="email" type="email" autocomplete="email" maxlength="255">
       </label>
       <label class="input-field">
-        <span>Password</span>
-        <input name="password" type="password" maxlength="72">
-      </label>
-      <label class="input-field" data-code-only hidden>
         <span>The 6-digit code</span>
         <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      </label>
+      <label class="input-field">
+        <span data-password-label>Password</span>
+        <input name="password" type="password" maxlength="72">
       </label>
       <p class="form-error" role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-submit>Sign in</button>
       <button class="btn btn-ghost" type="button" data-resend hidden>Send a new code</button>
+      <button class="link-btn" type="button" data-forgot hidden>Forgot your password?</button>
       <a class="btn btn-ghost btn-google" href="/api/auth/google" data-google hidden>${GOOGLE_LOGO}Continue with Google</a>
     </form>`;
   document.body.append(el);
@@ -427,35 +428,51 @@ function buildDialog() {
   el.querySelector('.auth-tabs').addEventListener('click', (e) => {
     const tab = e.target.closest('[data-mode]');
     if (!tab) return;
-    if (mode === 'code') el.querySelector('[data-note]').hidden = true; // e.g. going back to correct the email
+    if (MODES[mode].code || mode === 'forgot') el.querySelector('[data-note]').hidden = true; // e.g. going back to correct the email
     setMode(tab.dataset.mode);
   });
   el.querySelector('form').addEventListener('submit', submitAuth);
 
   el.querySelector('[data-resend]').addEventListener('click', sendNewCode);
+  el.querySelector('[data-forgot]').addEventListener('click', () => {
+    setMode('forgot');
+    showNote('Type the email of your account: we will send you a code to choose a new password.');
+    el.querySelector('[name="email"]').focus();
+  });
 
   // only show the Google button when the server has it set up
-  googleAvailable().then((ok) => { hasGoogle = ok; el.querySelector('[data-google]').hidden = mode === 'code' || !ok; });
+  googleAvailable().then((ok) => { hasGoogle = ok; el.querySelector('[data-google]').hidden = !MODES[mode].google || !ok; });
+  emailAvailable().then((ok) => { hasEmail = ok; el.querySelector('[data-forgot]').hidden = mode !== 'login' || !ok; });
   return el;
 }
 
-let mode = 'login'; // 'login', 'register', or 'code' (waiting for the code sent by email)
+// what the window shows for each step. fields = the inputs you can see; code = waiting for the code sent by email
+const MODES = {
+  login: { fields: ['email', 'password'], title: 'Welcome back.', button: 'Sign in', google: true },
+  register: { fields: ['name', 'email', 'password'], title: 'Pull up a chair.', button: 'Create my account', google: true },
+  verify: { fields: ['code'], title: 'Check your email.', button: 'Confirm my email', code: true },
+  forgot: { fields: ['email'], title: 'It happens.', button: 'Send me a code' },
+  reset: { fields: ['code', 'password'], title: 'Check your email.', button: 'Save my new password', code: true },
+};
+let mode = 'login';
 let hasGoogle = false;
-let signup = null; // the id of the sign-up waiting for its code
+let hasEmail = false;
+let pendingId = null; // the id of the sign-up or the password change waiting for its code
 
 function setMode(next) {
   mode = next;
-  const isRegister = mode === 'register';
+  const step = MODES[mode];
   dialog.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  const isCode = mode === 'code';
-  dialog.querySelector('[data-register-only]').hidden = !isRegister;
-  ['email', 'password'].forEach((name) => { dialog.querySelector(`[name="${name}"]`).closest('label').hidden = isCode; });
-  dialog.querySelector('[data-code-only]').hidden = !isCode;
-  dialog.querySelector('[data-resend]').hidden = !isCode;
-  dialog.querySelector('[data-google]').hidden = isCode || !hasGoogle;
-  dialog.querySelector('#authTitle').textContent = isCode ? 'Check your email.' : isRegister ? 'Pull up a chair.' : 'Welcome back.';
-  dialog.querySelector('[data-submit]').textContent = isCode ? 'Confirm my email' : isRegister ? 'Create my account' : 'Sign in';
-  dialog.querySelector('input[name="password"]').autocomplete = isRegister ? 'new-password' : 'current-password';
+  ['name', 'email', 'code', 'password'].forEach((name) => {
+    dialog.querySelector(`[name="${name}"]`).closest('label').hidden = !step.fields.includes(name);
+  });
+  dialog.querySelector('[data-resend]').hidden = !step.code;
+  dialog.querySelector('[data-google]').hidden = !step.google || !hasGoogle;
+  dialog.querySelector('[data-forgot]').hidden = mode !== 'login' || !hasEmail;
+  dialog.querySelector('#authTitle').textContent = step.title;
+  dialog.querySelector('[data-submit]').textContent = step.button;
+  dialog.querySelector('[data-password-label]').textContent = mode === 'reset' ? 'Your new password' : 'Password';
+  dialog.querySelector('input[name="password"]').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   showError('');
 }
 
@@ -465,25 +482,35 @@ function showError(message) {
   box.hidden = !message;
 }
 
-// the account exists only after the code: show the field for it
-function askCode(answer, email) {
-  signup = answer.signup;
-  setMode('code');
+function showNote(text) {
   const note = dialog.querySelector('[data-note]');
-  note.textContent = `We sent a code to ${email}. It works for 15 minutes. Nothing? Look in the spam folder.`;
+  note.textContent = text;
   note.hidden = false;
+}
+
+// the server sent a code: show the field for it.
+// answer = { signup } (the account exists only after the code) or { reset } (a forgotten password)
+function askCode(answer, email) {
+  pendingId = answer.signup || answer.reset;
+  setMode(answer.signup ? 'verify' : 'reset');
+  if (answer.reset) dialog.querySelector('[name="password"]').value = '';
+  showNote(answer.signup
+    ? `We sent a code to ${email}. It works for 15 minutes. Nothing? Look in the spam folder.`
+    : `If ${email} has an account, a code is on its way. It works for 15 minutes. Nothing? Look in the spam folder.`);
   const input = dialog.querySelector('[name="code"]');
   input.value = '';
   input.focus();
 }
 
-// registers again with what is still typed in the form
+// asks again with what is still typed in the form
 async function sendNewCode(e) {
   const fields = dialog.querySelector('form').elements;
   e.target.disabled = true;
   try {
     const email = fields.email.value.trim();
-    askCode(await register(fields.name.value.trim(), email, fields.password.value), email);
+    askCode(mode === 'reset'
+      ? await forgotPassword(email)
+      : await register(fields.name.value.trim(), email, fields.password.value), email);
     toast('A new code is on its way.', 'info');
   } catch (err) {
     showError(err.message);
@@ -503,20 +530,24 @@ async function submitAuth(e) {
 
   // quick checks here; the server checks everything again
   const code = fields.code.value.replace(/\s/g, '');
-  if (mode === 'code' && !/^\d{6}$/.test(code)) return showError('Type the 6 digits from the email.');
+  if (MODES[mode].code && !/^\d{6}$/.test(code)) return showError('Type the 6 digits from the email.');
   if (mode === 'register' && !name) return showError('Tell us your name.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('That email does not look right.');
-  if (mode === 'register' && password.length < 8) return showError('Use at least 8 characters for the password.');
-  if (!password) return showError('Type your password.');
+  if (['register', 'reset'].includes(mode) && password.length < 8) return showError('Use at least 8 characters for the password.');
+  if (mode !== 'forgot' && !password) return showError('Type your password.');
 
   const button = form.querySelector('[data-submit]');
   button.disabled = true;
   try {
-    const isNew = mode !== 'login';
-    let user;
-    if (mode === 'code') user = await verifyCode(signup, code);
-    else user = isNew ? await register(name, email, password) : await login(email, password);
-    if (user.signup) return askCode(user, email); // not an account yet
+    const isNew = mode === 'register' || mode === 'verify';
+    const user = await {
+      login: () => login(email, password),
+      register: () => register(name, email, password),
+      verify: () => verifyCode(pendingId, code),
+      forgot: () => forgotPassword(email),
+      reset: () => resetPassword(pendingId, code, password),
+    }[mode]();
+    if (user.signup || user.reset) return askCode(user, email); // not logged in yet: a code comes first
     dialogUser = user;
     form.reset();
     dialog.close();

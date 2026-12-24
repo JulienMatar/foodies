@@ -52,9 +52,36 @@ async function linkGoogle(id, googleId) {
   return rows[0];
 }
 
+// a forgotten password: the code sent by email was right. The old logins stop working
+async function setPassword(id, password_hash) {
+  const { rows } = await pool.query(
+    'UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2 RETURNING *',
+    [password_hash, id]
+  );
+  return rows[0];
+}
+
+// deletes the account and everything it wrote. Reviews and favorites go with it (ON DELETE CASCADE);
+// the questions to Teta would stay without a name, so we delete them ourselves.
+// one transaction: everything is deleted, or nothing is
+async function remove(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM chat_logs WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM users WHERE id = $1', [id]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 // logs the user out on every device: all the tokens made before stop working
 async function endSessions(id) {
   await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [id]);
 }
 
-module.exports = { findById, findByEmail, findByGoogleId, create, createWithGoogle, linkGoogle, endSessions };
+module.exports = { findById, findByEmail, findByGoogleId, create, createWithGoogle, linkGoogle, setPassword, remove, endSessions };

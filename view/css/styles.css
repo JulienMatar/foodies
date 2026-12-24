@@ -285,7 +285,7 @@ h2 .ar, h3 .ar { white-space: nowrap; }
 
 /* ---------- home: hero ---------- */
 
-/* the watercolour with its sky cut away (img/prints/cedars-cutout.png) sits on the paper,
+/* the watercolour with its sky cut away (img/prints/cedars-cutout.webp) sits on the paper,
    the headline is where the sky was */
 .hero { position: relative; overflow: hidden; min-height: min(62vw, 860px); padding: 64px 0 96px; }
 .hero-art { position: absolute; top: 0; right: 0; width: min(76%, 1180px); height: auto; mix-blend-mode: multiply; pointer-events: none; }
@@ -990,3 +990,19 @@ legend { padding: 0; margin-bottom: 10px; color: var(--ink-2); font-size: 13px; 
   .maker:hover, .menu-row:hover { transform: none; }
   .card:hover .frame img, .starter:hover .starter-photo img, .dotd:hover .frame img { transform: none; }
 }
+
+/* ---------- privacy, 404, my account ---------- */
+
+.link-btn { align-self: center; padding: 4px 8px; border: 0; background: none; color: var(--red); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sample-note { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.text-page { max-width: 760px; padding-bottom: 72px; }
+.text-page h2 { font-size: 32px; margin: 36px 0 10px; }
+.text-page p, .text-page li { color: var(--ink-2); line-height: 1.65; }
+.text-page ul { margin: 10px 0; padding-left: 22px; list-style: disc; }
+.text-page li { margin-bottom: 8px; }
+.text-page a, .account-sec p a { text-decoration: underline; text-underline-offset: 3px; }
+.account-sec { max-width: 620px; margin-top: 64px; padding: 28px 0 64px; border-top: 1px solid var(--line-2); }
+.account-sec h2 { font-size: 32px; margin-bottom: 8px; }
+.account-sec summary { margin-top: 18px; padding: 8px 0; color: var(--red); font-weight: 600; cursor: pointer; }
+.account-sec form { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.account-sec .input-field { width: 100%; }

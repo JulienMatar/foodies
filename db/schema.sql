@@ -2,7 +2,7 @@
 -- Run this in DBeaver, connected to the "foodies" database, then run seed.sql.
 -- WARNING: it drops the tables first, so running it again deletes all their data.
 
-DROP TABLE IF EXISTS pending_signups, chat_logs, favorites, reviews, restaurant_dishes, dishes, restaurants, categories, regions, users CASCADE;
+DROP TABLE IF EXISTS password_resets, pending_signups, chat_logs, favorites, reviews, restaurant_dishes, dishes, restaurants, categories, regions, users CASCADE;
 
 -- ---------- people ----------
 
@@ -30,6 +30,15 @@ CREATE TABLE pending_signups (
   code_hash     VARCHAR(64)  NOT NULL,                -- never the code itself
   tries         INTEGER      NOT NULL DEFAULT 0,      -- 5 wrong codes and it is over
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- "Forgot your password?": the codes sent by email. A row lives one day at most
+CREATE TABLE password_resets (
+  id         UUID        PRIMARY KEY,
+  user_id    INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash  VARCHAR(64) NOT NULL,
+  tries      INTEGER     NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ---------- lookups ----------
