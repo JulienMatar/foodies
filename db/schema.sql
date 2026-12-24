@@ -69,7 +69,7 @@ CREATE TABLE restaurants (
 
 CREATE TABLE dishes (
   id             SERIAL PRIMARY KEY,
-  slug           VARCHAR(40) UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),   -- short name for the photo: view/img/photos/dishes/<slug>.jpg
+  slug           VARCHAR(40) UNIQUE CHECK (slug ~ '^[a-z0-9-]+$'),   -- short name for the photo: view/img/photos/dishes/<slug>.webp
   name_en        VARCHAR(100) NOT NULL,
   name_ar        VARCHAR(100),
   description    TEXT,

@@ -76,7 +76,7 @@ Table restaurants {
 
 Table dishes {
   id             serial       [pk]
-  slug           varchar(40)  [unique, note: 'photo file: view/img/photos/dishes/<slug>.jpg']
+  slug           varchar(40)  [unique, note: 'photo file: view/img/photos/dishes/<slug>.webp']
   name_en        varchar(100) [not null]
   name_ar        varchar(100) [note: 'Arabic name']
   description    text
