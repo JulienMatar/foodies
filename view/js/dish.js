@@ -3,7 +3,7 @@
 import * as api from './api.js';
 import { CITIES } from './heritage.js';
 import {
-  initNav, initCurrency, toast, reveal, getUser, openSignIn, showAdminBar,
+  initNav, initCurrency, requireSignIn, toast, reveal, getUser, openSignIn, showAdminBar,
   esc, icon, price, priceLevel, styleBadge, stars, traditionPos, dishImg, cityImg, arabic, photoCredit,
 } from './ui.js';
 
@@ -233,7 +233,7 @@ $('makerSort').addEventListener('click', (e) => {
 // last, so every listener above is attached before load() can remove the sections
 initNav();
 initCurrency();
-load();
+if (await requireSignIn('#dishHero', '#makers')) load();
 
 function notFound(message) {
   $('dishHero').outerHTML = `

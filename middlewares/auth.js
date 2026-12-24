@@ -1,35 +1,43 @@
 // access control for the routes
+//   signInGate   -> every /api route needs a login, except the few in OPEN_ROUTES
 //   requireUser  -> 401 if nobody is logged in; otherwise req.user = { id, role }
-//   optionalUser -> never blocks; sets req.user when someone is logged in (POST /api/chat saves who asked)
 //   requireAdmin -> 403 if the logged-in user is not an admin (use it after requireUser)
 
-const { COOKIE_NAME, readToken } = require('../utils/helper1');
+const { COOKIE_NAME, readToken, tokenVersion } = require('../utils/helper1');
 const usersModule = require('../modules/users.module');
 
-function requireUser(req, res, next) {
+// the routes needed to sign in (/api/health is answered before the gate, in app.js).
+// a new route is private unless it is added here
+const OPEN_ROUTES = new Set([
+  'POST /auth/register',
+  'POST /auth/login',
+  'GET /auth/google',
+  'GET /auth/google/status',
+  'GET /auth/google/callback',
+]);
+
+// the account is read again from the database, so a login stops working right away when
+// the account is deleted, the role changes, or token_version changes (logout, new password)
+async function requireUser(req, res, next) {
+  if (req.user) return next(); // already checked by the gate
+
   const token = req.cookies?.[COOKIE_NAME];
   const payload = token && readToken(token);
-  if (!payload) return res.status(401).json({ error: 'You need to log in' });
+  const user = payload && (await usersModule.findById(payload.id));
+  if (!user || payload.version !== tokenVersion(user)) return res.status(401).json({ error: 'You need to log in' });
 
-  req.user = { id: payload.id, role: payload.role };
+  req.user = { id: user.id, role: user.role };
   next();
 }
 
-function optionalUser(req, res, next) {
-  const token = req.cookies?.[COOKIE_NAME];
-  const payload = token && readToken(token);
-  if (payload) req.user = { id: payload.id, role: payload.role };
-  next();
+function signInGate(req, res, next) {
+  if (OPEN_ROUTES.has(`${req.method} ${req.path}`)) return next();
+  return requireUser(req, res, next);
 }
 
-// the role inside the token was true when the user logged in, up to 7 days ago.
-// for admin actions we read it again from the database: an admin who lost the role is blocked right away
-async function requireAdmin(req, res, next) {
+function requireAdmin(req, res, next) {
   if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admins only' });
-
-  const user = await usersModule.findById(req.user.id);
-  if (!user || user.role !== 'admin') return res.status(403).json({ error: 'Admins only' });
   next();
 }
 
-module.exports = { requireUser, optionalUser, requireAdmin };
+module.exports = { signInGate, requireUser, requireAdmin };

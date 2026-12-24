@@ -14,6 +14,7 @@ CREATE TABLE users (
   google_id     VARCHAR(255) UNIQUE,                  -- null unless the user signed in with Google
   role          VARCHAR(10)  NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+  token_version INTEGER      NOT NULL DEFAULT 0,      -- goes up at logout or a new password: older logins stop working
   CONSTRAINT users_login_method_check CHECK (password_hash IS NOT NULL OR google_id IS NOT NULL),   -- every account needs a way to log in
   CONSTRAINT users_email_lowercase_check CHECK (email = LOWER(email)),   -- the database refuses "Maya@X.com", so the same email can't exist twice
   CONSTRAINT users_name_not_blank CHECK (BTRIM(name) <> '')              -- BTRIM removes the spaces: "   " is not a name

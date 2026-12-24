@@ -2,7 +2,7 @@
 // (OpenAI on the server when it has a key, Teta's built-in rules otherwise).
 
 import * as api from './api.js';
-import { initNav, initCurrency, toast, reduceMotion, esc, price, priceLevel, capitalize, dishImg } from './ui.js';
+import { initNav, initCurrency, requireSignIn, toast, reduceMotion, esc, price, priceLevel, capitalize, dishImg } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -32,8 +32,11 @@ $('chatForm').addEventListener('submit', (e) => {
   ask($('msg').value);
 });
 
+// asking Teta needs a login
+const signedIn = await requireSignIn('.chat-wrap');
+
 // says if the answers come from the AI or from Teta's notebook (the rules)
-api.getChatStatus().then(({ ai }) => {
+if (signedIn) api.getChatStatus().then(({ ai }) => {
   $('chatStatus').lastElementChild.textContent = ai ? 'Teta is here · answers written by AI' : "Teta is here · answers from her notebook";
 }).catch(() => {});
 
@@ -41,7 +44,7 @@ addBubble('teta', "Ahlan, habibi! I'm Teta. Tell me what you feel like eating, w
 
 // a question passed in the link, e.g. chat.html?q=hummus
 const fromLink = new URLSearchParams(location.search).get('q');
-if (fromLink) ask(fromLink);
+if (signedIn && fromLink) ask(fromLink);
 
 function scrollDown() {
   thread.scrollTo({ top: thread.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });

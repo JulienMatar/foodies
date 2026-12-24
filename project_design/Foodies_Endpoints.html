@@ -50,22 +50,22 @@
       <tr class="group"><td colspan="4">Auth (7)</td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/auth/register</td><td class="acc">Public, 10 / 15 min</td><td>Create an account and log in <span class="b">{ name, email, password 8-72 } · email saved in lowercase</span></td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/auth/login</td><td class="acc">Public, 10 / 15 min</td><td>Log in, sets the JWT cookie <span class="b">{ email, password }</span></td></tr>
-      <tr><td class="m POST">POST</td><td class="ep">/api/auth/logout</td><td class="acc">User</td><td>Clear the cookie <span class="b">answers 204</span></td></tr>
+      <tr><td class="m POST">POST</td><td class="ep">/api/auth/logout</td><td class="acc">User</td><td>Log out on every device <span class="b">answers 204</span></td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/auth/me</td><td class="acc">User</td><td>The logged-in user</td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/auth/google/status</td><td class="acc">Public</td><td>Is Google sign-in set up on this server <span class="b">{ available }</span><span class="tag">NEW</span></td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/auth/google</td><td class="acc">Public</td><td>Start Google sign-in <span class="b">needs GOOGLE_* in .env, 503 otherwise</span></td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/auth/google/callback</td><td class="acc">Public</td><td>Finish Google sign-in <span class="b">checks the state cookie (CSRF)</span></td></tr>
 
       <tr class="group"><td colspan="4">Dishes (5)</td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/dishes?search=&amp;category=&amp;vegetarian=&amp;vegan=&amp;<br>gluten_free=&amp;without=</td><td class="acc">Public</td><td>List / search dishes <span class="b">category = id · vegetarian = true|false · vegan, gluten_free = true · without = allergens, e.g. nuts,sesame</span></td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/dishes/:id</td><td class="acc">Public</td><td>One dish (ingredients, diet, allergens) + the restaurants serving it and their prices</td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/dishes?search=&amp;category=&amp;vegetarian=&amp;vegan=&amp;<br>gluten_free=&amp;without=</td><td class="acc">User</td><td>List / search dishes <span class="b">category = id · vegetarian = true|false · vegan, gluten_free = true · without = allergens, e.g. nuts,sesame</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/dishes/:id</td><td class="acc">User</td><td>One dish (ingredients, diet, allergens) + the restaurants serving it and their prices</td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/dishes</td><td class="acc">Admin</td><td>Create a dish <span class="b">{ name_en, name_ar, description, category_id, is_vegetarian, weather } + optional { slug, ingredients[], is_vegan, is_gluten_free, allergens[], meat, served_raw, good_to_know, first_timer }</span></td></tr>
       <tr><td class="m PUT">PUT</td><td class="ep">/api/dishes/:id</td><td class="acc">Admin</td><td>Replace a dish <span class="b">same body</span></td></tr>
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/dishes/:id</td><td class="acc">Admin</td><td>Delete a dish <span class="b">its menu lines and favorites go too</span></td></tr>
 
       <tr class="group"><td colspan="4">Restaurants (5)</td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants?dish=&amp;region=&amp;style=&amp;sort=&amp;near=</td><td class="acc">Public</td><td>Filter and sort restaurants, with average rating, tradition score and review count <span class="b">dish, region = ids · with dish= only the places where it is available, with its price_usd · near=lat,lng adds distance_km</span></td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants/:id</td><td class="acc">Public</td><td>One restaurant + scores + menu with prices</td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants?dish=&amp;region=&amp;style=&amp;sort=&amp;near=</td><td class="acc">User</td><td>Filter and sort restaurants, with average rating, tradition score and review count <span class="b">dish, region = ids · with dish= only the places where it is available, with its price_usd · near=lat,lng adds distance_km</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants/:id</td><td class="acc">User</td><td>One restaurant + scores + menu with prices</td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/restaurants</td><td class="acc">Admin</td><td>Create <span class="b">{ name, region_id, address, phone, lat, lng, price_level 1-4, style } · lat and lng can both be null</span></td></tr>
       <tr><td class="m PUT">PUT</td><td class="ep">/api/restaurants/:id</td><td class="acc">Admin</td><td>Replace a restaurant <span class="b">same body</span></td></tr>
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/restaurants/:id</td><td class="acc">Admin</td><td>Delete a restaurant <span class="b">its menu and reviews go too</span></td></tr>
@@ -76,7 +76,7 @@
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/restaurants/:id/dishes/:dishId</td><td class="acc">Admin</td><td>Take a dish off the menu</td></tr>
 
       <tr class="group"><td colspan="4">Reviews (4)</td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants/:id/reviews</td><td class="acc">Public</td><td>Reviews of a restaurant, newest first, with the author's name</td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/restaurants/:id/reviews</td><td class="acc">User</td><td>Reviews of a restaurant, newest first, with the author's name</td></tr>
       <tr><td class="m POST">POST</td><td class="ep">/api/restaurants/:id/reviews</td><td class="acc">User</td><td>Add a review (one per restaurant) <span class="b">{ rating 1-5, tradition_rating 1-5, comment }</span></td></tr>
       <tr><td class="m PUT">PUT</td><td class="ep">/api/reviews/:id</td><td class="acc">Owner</td><td>Edit own review <span class="b">same body · sets updated_at</span></td></tr>
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/reviews/:id</td><td class="acc">Owner or admin</td><td>Delete a review</td></tr>
@@ -87,17 +87,17 @@
       <tr><td class="m DELETE">DELETE</td><td class="ep">/api/favorites/:dishId</td><td class="acc">User</td><td>Remove a favorite</td></tr>
 
       <tr class="group"><td colspan="4">Lookups (2)</td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/regions</td><td class="acc">Public</td><td>List regions <span class="b">cached 1 hour</span></td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/categories</td><td class="acc">Public</td><td>List dish categories <span class="b">cached 1 hour</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/regions</td><td class="acc">User</td><td>List regions</td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/categories</td><td class="acc">User</td><td>List dish categories</td></tr>
 
       <tr class="group"><td colspan="4">Utilities (3)</td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/dish-of-the-day</td><td class="acc">Public</td><td>A dish that suits today's weather in Beirut <span class="b">Open-Meteo; any dish if the weather service is down</span></td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/rates</td><td class="acc">Public</td><td>1 USD in LBP and EUR <span class="b">cached 1 hour · estimated: true when the rates service is down</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/dish-of-the-day</td><td class="acc">User</td><td>A dish that suits today's weather in Beirut <span class="b">Open-Meteo; any dish if the weather service is down</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/rates</td><td class="acc">User</td><td>1 USD in LBP and EUR <span class="b">cached 1 hour · estimated: true when the rates service is down</span></td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/health</td><td class="acc">Public</td><td>The app and the database are up <span class="b">used by the host to check the deploy</span><span class="tag">NEW</span></td></tr>
 
       <tr class="group new"><td colspan="4">Ask Teta: the chatbot (2) — built</td></tr>
-      <tr><td class="m POST">POST</td><td class="ep">/api/chat</td><td class="acc">Public, 6 / min</td><td>Ask Teta, get an answer + matching restaurants <span class="b">{ question, history? } → { answer, dish_id, results, source: "ai" | "rules" } · OpenAI with only our database as facts, built-in rules as fallback · saved in chat_logs</span></td></tr>
-      <tr><td class="m GET">GET</td><td class="ep">/api/chat/status</td><td class="acc">Public</td><td>Does Teta use AI right now <span class="b">{ ai, model } · never the key</span><span class="tag">NEW</span></td></tr>
+      <tr><td class="m POST">POST</td><td class="ep">/api/chat</td><td class="acc">User, 6 / min</td><td>Ask Teta, get an answer + matching restaurants <span class="b">{ question, history? } → { answer, dish_id, results, source: "ai" | "rules" } · OpenAI with only our database as facts, built-in rules as fallback · saved in chat_logs</span></td></tr>
+      <tr><td class="m GET">GET</td><td class="ep">/api/chat/status</td><td class="acc">User</td><td>Does Teta use AI right now <span class="b">{ ai, model } · never the key</span><span class="tag">NEW</span></td></tr>
 
       <tr class="group new"><td colspan="4">Admin dashboard (2)</td></tr>
       <tr><td class="m GET">GET</td><td class="ep">/api/admin/stats</td><td class="acc">Admin</td><td>Counts, most saved dishes, most asked dishes, best rated places, questions per day (last 7)<span class="tag">NEW</span></td></tr>

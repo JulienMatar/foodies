@@ -3,6 +3,12 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startTestApp, client, ACCOUNTS } = require('./helpers');
 
+async function loggedIn(url) {
+  const user = client(url);
+  await user.login(...ACCOUNTS.tom);
+  return user;
+}
+
 let app;
 before(async () => { app = await startTestApp('chat'); });
 after(() => app.close());
@@ -11,7 +17,7 @@ after(() => app.close());
 //  [::1] instead of 127.0.0.1: for the server that is another visitor, with its own counter)
 
 test('asking about a dish by name gives the dish and real places that serve it', async () => {
-  const res = await client(app.url).post('/api/chat', { question: 'Where can I eat sayadieh?' });
+  const res = await (await loggedIn(app.url)).post('/api/chat', { question: 'Where can I eat sayadieh?' });
   assert.equal(res.status, 200);
   assert.equal(res.body.source, 'rules');
   assert.equal(res.body.dish_id, 7);
@@ -24,12 +30,12 @@ test('asking about a dish by name gives the dish and real places that serve it',
 });
 
 test('a diet question gets an answer too', async () => {
-  const res = await client(app.url).post('/api/chat', { question: 'I am vegan, what can I eat?', history: [{ role: 'user', text: 'hi' }, { role: 'teta', text: 'Ahlan!' }] });
+  const res = await (await loggedIn(app.url)).post('/api/chat', { question: 'I am vegan, what can I eat?', history: [{ role: 'user', text: 'hi' }, { role: 'teta', text: 'Ahlan!' }] });
   assert.equal(res.status, 200);
   assert.ok(res.body.answer.length > 10);
 });
 
-test('every question is saved in chat_logs, with who asked when logged in', async () => {
+test('every question is saved in chat_logs, with who asked', async () => {
   const maya = client(app.url);
   await maya.login(...ACCOUNTS.maya);
   await maya.post('/api/chat', { question: 'Tell me about knefeh' });
@@ -38,7 +44,7 @@ test('every question is saved in chat_logs, with who asked when logged in', asyn
 });
 
 test('bad questions are refused with 400', async () => {
-  const api = client(app.url.replace('127.0.0.1', '[::1]'));
+  const api = await loggedIn(app.url.replace('127.0.0.1', '[::1]'));
   const bad = [{}, { question: '   ' }, { question: 'x'.repeat(501) }, { question: 'hi', history: 'no' },
     { question: 'hi', history: [{ role: 'robot', text: 'x' }] }, { question: 'hi', history: Array(7).fill({ role: 'user', text: 'x' }) }];
   for (const body of bad) {
@@ -47,7 +53,7 @@ test('bad questions are refused with 400', async () => {
 });
 
 test('the 7th question in a minute is refused (429) with Retry-After', async () => {
-  const api = client(app.url);
+  const api = await loggedIn(app.url);
   // 3 questions were already asked from 127.0.0.1 above: 3 more are fine, the next one is refused
   for (let i = 0; i < 3; i++) assert.equal((await api.post('/api/chat', { question: 'hummus?' })).status, 200);
   const res = await api.post('/api/chat', { question: 'hummus?' });

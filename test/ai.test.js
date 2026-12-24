@@ -3,7 +3,7 @@
 // (the rules, our database, no web tools) and what it does with the answer (keeps only real ids).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestApp, client } = require('./helpers');
+const { startTestApp, client, ACCOUNTS } = require('./helpers');
 const { DONT_KNOW } = require('../utils/helper4');
 
 let app;
@@ -16,6 +16,7 @@ const realFetch = global.fetch;
 before(async () => {
   app = await startTestApp('ai');
   api = client(app.url);
+  await api.login(...ACCOUNTS.maya);
   process.env.OPENAI_API_KEY = 'sk-fake-key-for-the-tests';
   process.env.OPENAI_MODEL = 'test-model';
 
@@ -108,7 +109,9 @@ test('a made-up dish id becomes null, in the answer and in chat_logs', async () 
 
 test('if OpenAI fails, Teta still answers with her built-in rules', async () => {
   nextReply = { status: 500, body: { error: { message: 'server down' } } };
-  const res = await client(app.url.replace('127.0.0.1', '[::1]')).post('/api/chat', { question: 'Where can I eat sayadieh?' });
+  const other = client(app.url.replace('127.0.0.1', '[::1]'));
+  await other.login(...ACCOUNTS.tom);
+  const res = await other.post('/api/chat', { question: 'Where can I eat sayadieh?' });
   assert.equal(res.status, 200);
   assert.equal(res.body.source, 'rules');
   assert.equal(res.body.dish_id, 7);

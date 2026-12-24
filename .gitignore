@@ -1,4 +1,9 @@
 node_modules/
-.env
+.env*
+*.env
+!.env.example
+*.pem
+*.key
+Claude outputs/
 .playwright-mcp/
 .claude/

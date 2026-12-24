@@ -6,14 +6,17 @@ const { startTestApp, client, ACCOUNTS } = require('./helpers');
 let app;
 let admin;
 let maya;
-let visitor;
+let visitor; // not logged in
+let tom;     // another normal user
 before(async () => {
   app = await startTestApp('admin');
   admin = client(app.url);
   maya = client(app.url);
   visitor = client(app.url);
+  tom = client(app.url);
   await admin.login(...ACCOUNTS.admin);
   await maya.login(...ACCOUNTS.maya);
+  await tom.login(...ACCOUNTS.tom);
 });
 after(() => app.close());
 
@@ -63,7 +66,7 @@ test('create, read, replace and delete a dish', async () => {
   assert.equal(kafta.is_vegan, false, 'missing details get their default');
   assert.equal(kafta.served_raw, false);
 
-  assert.equal((await visitor.get(`/api/dishes/${kafta.id}`)).body.name_en, 'Kafta');
+  assert.equal((await tom.get(`/api/dishes/${kafta.id}`)).body.name_en, 'Kafta');
 
   const replaced = await admin.put(`/api/dishes/${kafta.id}`, { ...DISH, name_en: 'Kafta Meshwiyeh', weather: 'hot' });
   assert.equal(replaced.status, 200);
@@ -117,7 +120,7 @@ test('create, read, replace and delete a restaurant', async () => {
 });
 
 test('a restaurant can be saved without its exact spot (lat and lng null), like Mersal', async () => {
-  const mersal = (await visitor.get('/api/restaurants/7')).body;
+  const mersal = (await tom.get('/api/restaurants/7')).body;
   const res = await admin.put('/api/restaurants/7', {
     name: mersal.name, region_id: mersal.region_id, address: mersal.address, phone: mersal.phone,
     lat: null, lng: null, price_level: mersal.price_level, style: mersal.style,
@@ -156,7 +159,7 @@ test('put a dish on a menu, change it, take it off', async () => {
   assert.equal(added.status, 201);
   assert.equal((await admin.post(`/api/restaurants/${furn.id}/dishes`, { dish_id: kafta.id, price_usd: 7 })).status, 409);
 
-  const menu = (await visitor.get(`/api/restaurants/${furn.id}`)).body.menu;
+  const menu = (await tom.get(`/api/restaurants/${furn.id}`)).body.menu;
   assert.equal(menu.length, 1);
   assert.equal(Number(menu[0].price_usd), 6.5);
 
@@ -182,11 +185,11 @@ test('deleting a restaurant or a dish also removes its menu lines, reviews and f
   await maya.post(`/api/favorites/${kafta.id}`);
 
   assert.equal((await admin.delete(`/api/restaurants/${furn.id}`)).status, 204);
-  assert.equal((await visitor.get(`/api/restaurants/${furn.id}`)).status, 404);
+  assert.equal((await tom.get(`/api/restaurants/${furn.id}`)).status, 404);
   assert.equal((await admin.delete(`/api/restaurants/${furn.id}`)).status, 404);
 
   assert.equal((await admin.delete(`/api/dishes/${kafta.id}`)).status, 204);
-  assert.equal((await visitor.get(`/api/dishes/${kafta.id}`)).status, 404);
+  assert.equal((await tom.get(`/api/dishes/${kafta.id}`)).status, 404);
   assert.ok(!(await maya.get('/api/favorites')).body.some((d) => d.id === kafta.id));
 
   const { rows } = await app.pool.query('SELECT COUNT(*)::int AS n FROM restaurant_dishes WHERE restaurant_id = $1', [furn.id]);
@@ -200,7 +203,7 @@ test('a region used by restaurants cannot disappear (foreign key)', async () => 
 // ---------- dashboard ----------
 
 test('GET /api/admin/stats gives the dashboard numbers', async () => {
-  await visitor.post('/api/chat', { question: 'What is hummus?' });
+  await tom.post('/api/chat', { question: 'What is hummus?' });
   const res = await admin.get('/api/admin/stats');
   assert.equal(res.status, 200);
   assert.equal(res.body.counts.restaurants, 8);
@@ -214,7 +217,7 @@ test('GET /api/admin/stats gives the dashboard numbers', async () => {
 
 test('GET /api/admin/chat-logs pages through the questions, newest first', async () => {
   for (const q of ['Something vegan?', 'Where to eat knefeh?', 'Is tabbouleh gluten free?']) {
-    await visitor.post('/api/chat', { question: q });
+    await tom.post('/api/chat', { question: q });
   }
   const res = await admin.get('/api/admin/chat-logs?page=1&limit=2');
   assert.equal(res.status, 200);

@@ -8,6 +8,7 @@ const PG_ERRORS = {
   23505: { status: 409, message: 'This record already exists (an email, slug or name is already used)' },
   23514: { status: 400, message: 'A value is out of the allowed range' },
   22001: { status: 400, message: 'A text is too long for this field' },
+  22021: { status: 400, message: 'The text has characters that cannot be saved' },
   22003: { status: 400, message: 'A number is too big for this field' },
 };
 
@@ -24,6 +25,11 @@ function errorHandler(err, req, res, next) {
   const pgError = PG_ERRORS[err.code];
   if (pgError) {
     return res.status(pgError.status).json({ error: pgError.message });
+  }
+
+  // Express and express.json() mark the visitor's mistakes with a 4xx status (e.g. a broken % in the URL)
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: 'The request is not valid' });
   }
 
   // anything else is a bug or a database problem: log it, don't show the details to the client

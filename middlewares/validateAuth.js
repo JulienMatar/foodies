@@ -6,7 +6,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REGISTER_RULES = {
   name: { check: (v) => typeof v === 'string' && v.trim() !== '' && v.length <= 100, message: 'name must be a non-empty string (100 characters max)' },
   email: { check: (v) => typeof v === 'string' && EMAIL.test(v) && v.length <= 255, message: 'email must be a valid email address' },
-  password: { check: (v) => typeof v === 'string' && v.length >= 8 && v.length <= 72, message: 'password must be 8 to 72 characters' },
+  // bcrypt ignores everything after 72 bytes, and é or an Arabic letter takes 2: count bytes, not letters
+  password: { check: (v) => typeof v === 'string' && v.length >= 8 && Buffer.byteLength(v) <= 72, message: 'password must be 8 to 72 characters (accents and Arabic letters count as 2)' },
 };
 
 const LOGIN_RULES = {

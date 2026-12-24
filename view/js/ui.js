@@ -233,7 +233,7 @@ export function applyPrices(root = document) {
 
 export async function initCurrency() {
   try {
-    rates = await getRates();
+    if (await getUser()) rates = await getRates(); // the API needs a login
   } catch {
     // keep the default rates
   }
@@ -286,6 +286,36 @@ export function getUser() {
   userPromise ??= getMe();
   return userPromise;
 }
+
+// the dishes, restaurants and Teta need a login (the API answers 401 without one).
+// a page calls this before loading its data, with the parts that need it, e.g. requireSignIn('#makers').
+// nobody logged in: those parts are replaced by a sign-in prompt, and it returns false
+export async function requireSignIn(...selectors) {
+  const user = await getUser();
+  // signing in or out changes the whole page: load it again
+  document.addEventListener('foodies:user', () => location.reload());
+  if (user) return true;
+
+  const parts = selectors.map((s) => document.querySelector(s));
+  const prompt = document.createElement('section');
+  prompt.className = parts[0].classList.contains('wrap') ? 'wrap signin-prompt' : 'signin-prompt';
+  prompt.innerHTML = `
+    <div class="empty">
+      <h2>Sign in to see this.</h2>
+      <p>The dishes, the restaurants and Teta are for people with a Foodies account. It is free.</p>
+      <button class="btn btn-primary" type="button">Sign in or create an account</button>
+    </div>`;
+  prompt.querySelector('button').addEventListener('click', () => openSignIn());
+  parts[0].before(prompt);
+  parts.forEach((part) => { part.hidden = true; });
+  return false;
+}
+
+// a request answered 401 while the page was open (the login expired, or ended on another device)
+document.addEventListener('foodies:signin-needed', async () => {
+  if (dialog?.open) return;
+  if (await openSignIn('Your login has ended. Sign in again to continue.')) location.reload();
+});
 
 // saves the new user, redraws the nav and tells the page (it listens to 'foodies:user')
 function setUser(user) {
