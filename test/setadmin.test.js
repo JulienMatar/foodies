@@ -37,8 +37,8 @@ test('the new admin can sign in and use the admin pages; the demo admin is gone'
 
   // the old password no longer works
   assert.equal((await client(app.url).post('/api/auth/login', { email: 'admin@foodies.test', password: 'Admin123!' })).status, 401);
-  // and someone already logged in as the demo admin loses admin access at once
-  assert.equal((await oldAdmin.get('/api/admin/stats')).status, 403);
+  // and someone already logged in as the demo admin is logged out at once
+  assert.equal((await oldAdmin.get('/api/admin/stats')).status, 401);
 
   // the password is saved as a bcrypt hash
   const { rows } = await app.pool.query("SELECT password_hash FROM users WHERE email = 'owner@example.com'");

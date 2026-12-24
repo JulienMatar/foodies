@@ -36,9 +36,10 @@ async function login(req, res) {
   res.json(publicUser(user));
 }
 
-// POST /api/auth/logout
-function logout(req, res) {
+// POST /api/auth/logout -- on every device: a copied cookie stops working too
+async function logout(req, res) {
   clearLoginCookie(res);
+  await usersModule.endSessions(req.user.id);
   res.status(204).end();
 }
 
@@ -151,7 +152,8 @@ async function googleCallback(req, res) {
     return res.status(400).json({ error: 'Your Google email is not verified' });
   }
 
-  // 1. already signed in with Google before  2. has an account with the same email  3. new account
+  // 1. already signed in with Google before  2. has an account with the same email (its old password stops working)
+  // 3. new account
   let user = await usersModule.findByGoogleId(profile.sub);
   if (!user) {
     const existing = await usersModule.findByEmail(profile.email);

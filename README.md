@@ -11,6 +11,7 @@ Web Programming 1 project by Julien Matar, Peter Nehmeh and Freddy Rayess.
 - **Dishes:** 14 Lebanese dishes with photos, ingredients, allergens and diet labels; search and filter (vegan, gluten-free, "without nuts"...).
 - **Restaurants:** 8 real restaurants with their menus, a tradition meter from very modern to pure heritage, a Google map, directions and "Near me".
 - **Accounts:** sign up, sign in (email or Google), favorite dishes, write and edit reviews.
+  The dishes, the restaurants and Teta need an account; visitors see the pages with a sign-in prompt.
 - **Ask Teta:** a chatbot that answers with OpenAI, using only the facts in our database, and falls back to built-in rules.
 - **Admin dashboard** (`admin.html`, the chart icon in the top bar): site numbers, most saved dishes, best rated places, the questions asked to Teta,
   and the catalog manager: add, edit and delete restaurants and dishes, and manage each restaurant's menu (prices, availability).
@@ -43,8 +44,9 @@ Each of us pushes from our own GitHub account, through a branch and a pull reque
 |---|---|
 | `npm start` | starts the server (`npm run dev` also restarts it when a file changes) |
 | `npm run db:setup` | creates the tables and the sample data |
+| `npm run db:update` | adds what is missing to an existing database, **without deleting anything** (run it after pulling a new version) |
 | `npm run set-admin` | sets the admin's email and password, typed in the terminal (see [Admin account](#admin-account)) |
-| `npm test` | runs the 85 automated tests |
+| `npm test` | runs the 100 automated tests |
 
 **Sample accounts, on your computer only** (from `db/seed.sql`):
 `admin@foodies.test / Admin123!` (admin), `maya@foodies.test / Password123!` and `tom@foodies.test / Password123!` (users).
@@ -68,10 +70,13 @@ A request goes through `app.js` → `routes/` → `middlewares/` (checks) → `c
 
 ## API
 
-36 endpoints, all JSON. Errors are always `{ "error": "message" }`.
+37 endpoints, all JSON. Errors are always `{ "error": "message" }`.
 The full list, with bodies and access rules, is in [`project_design/Foodies_Endpoints.pdf`](project_design/Foodies_Endpoints.pdf)
 (made from `Foodies_Endpoints.html`: open it in Chrome and print to PDF to update it).
 The database design is in [`project_design/Foodies_ER_Diagram.pdf`](project_design/Foodies_ER_Diagram.pdf).
+
+Every `/api` route needs a login (401 without one), except `/api/health`, register, login and the Google sign-in routes
+(`signInGate` in `middlewares/auth.js`: a new route is private unless it is added to its list).
 
 Access: **Public** = no login · **User** = logged in · **Owner** = the author of the review · **Admin** = admin role.
 
@@ -80,8 +85,8 @@ Access: **Public** = no login · **User** = logged in · **Owner** = the author 
 | Auth | `POST /api/auth/register`, `/login`, `/logout` · `GET /api/auth/me` · Google: `GET /api/auth/google`, `/google/callback`, `/google/status` |
 | Dishes | `GET /api/dishes?search=&category=&vegetarian=&vegan=&gluten_free=&without=` · `GET /api/dishes/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
 | Restaurants | `GET /api/restaurants?dish=&region=&style=&sort=&near=` · `GET /api/restaurants/:id` · Admin: `POST`, `PUT /:id`, `DELETE /:id` |
-| Menu (admin) | `POST /api/restaurants/:id/dishes` · `PUT` and `DELETE /api/restaurants/:id/dishes/:dishId` |
-| Reviews | `GET /api/restaurants/:id/reviews` (public) · `POST` (user) · `PUT /api/reviews/:id` (owner) · `DELETE /api/reviews/:id` (owner or admin) |
+| Menu | `GET /api/menu`: every menu line at once · Admin: `POST /api/restaurants/:id/dishes` · `PUT` and `DELETE /api/restaurants/:id/dishes/:dishId` |
+| Reviews | `GET /api/restaurants/:id/reviews` · `POST` (user) · `PUT /api/reviews/:id` (owner) · `DELETE /api/reviews/:id` (owner or admin) |
 | Favorites (user) | `GET /api/favorites` · `POST` and `DELETE /api/favorites/:dishId` |
 | Lookups and utilities | `GET /api/regions`, `/categories`, `/dish-of-the-day`, `/rates`, `/health` |
 | Ask Teta | `POST /api/chat` (6 per minute) · `GET /api/chat/status` |
@@ -107,12 +112,14 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 | Stolen passwords | bcrypt hashes (cost 10), never the password; the same message for a wrong email and a wrong password | `auth.controller.js` |
 | Password guessing | 10 sign-in / sign-up tries per 15 minutes per visitor | `middlewares/rateLimit.js` |
 | XSS | the login token is in an httpOnly cookie; the pages escape database text; a Content-Security-Policy allows only our own scripts, and only Google Maps in an `<iframe>` | `helper1.js`, `ui.js`, `security.js` |
+| Someone registers with another person's email | signing in with Google proves who owns the email: the old password and the open logins of that account stop working (email addresses are not checked at registration yet) | `users.module.js` |
+| Copied login cookie | logging out or a new password ends the logins on every device (`users.token_version`) | `helper1.js`, `users.module.js` |
 | CSRF | `SameSite=Lax` cookie, JSON-only API, `state` check on Google sign-in | `helper1.js`, `auth.controller.js` |
 | Clickjacking | `frame-ancestors 'none'` and `X-Frame-Options: DENY` | `security.js` |
-| Too much access | `requireUser` (401), `requireAdmin` (403, reads the role again in the database), owner checks on reviews | `middlewares/auth.js` |
+| Too much access | `signInGate`: every route needs a login unless it is on a short list; `requireAdmin` (403); owner checks on reviews. The account and its role are read in the database on every request | `middlewares/auth.js` |
 | Bad input | a validation middleware on every route that takes input, and CHECK rules in the database | `middlewares/validate*.js`, `schema.sql` |
 | Flooding | 600 API calls per 15 minutes per visitor, 20 kB max request body, 6 chat questions per minute | `rateLimit.js`, `app.js` |
-| Leaking details | errors without stack traces, no `X-Powered-By`, secrets only in `.env` (not in git), HTTPS-only cookies and HSTS online, a verified SSL connection to the database | `errorHandler.js`, `app.js`, `db.js` |
+| Leaking details | errors without stack traces, the log has no query strings (sign-in codes, positions), no shared cache keeps an API answer, no `X-Powered-By`, secrets only in `.env` (not in git), HTTPS-only cookies and HSTS online, a verified SSL connection to the database | `errorHandler.js`, `app.js`, `db.js` |
 
 ## Caching
 
@@ -120,15 +127,15 @@ The key stays on the server, and each visitor can ask 6 questions per minute, so
 |---|---|
 | Photos | 7 days in the browser |
 | HTML, CSS, JS | checked each time; `304 Not Modified` (no body) when nothing changed |
-| Regions, categories / dishes | 1 hour / 1 minute in the browser |
-| Favorites, accounts, chat, admin | never (different for every user) |
+| Dishes, restaurants, regions, categories | only in the visitor's own browser, checked each time (`private, no-cache`, `304` when nothing changed) |
+| Everything else in the API, and every 401 | never (`no-store`) |
 | Weather / exchange rates / Teta's catalog | 30 minutes / 1 hour / 5 minutes in the server's memory |
 
 ## Tests
 
-`npm test` runs 85 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
+`npm test` runs 100 tests with Node's built-in test runner (nothing to install). They call every endpoint the way the website does:
 filters and sorting, accounts, the owner rules on reviews, admin actions, the dashboard, Ask Teta (with a fake OpenAI, so no key and no cost),
-the rate limits, the error answers, the security headers, the weather backup and `npm run set-admin`.
+the rate limits, the error answers, the security headers, the weather backup, `npm run set-admin`, and that lists don't make one SQL query per row.
 
 Each test file creates its own empty database (`foodies_test_...`) and deletes it at the end, so the real `foodies` database is never touched.
 The tests refuse to run when `DATABASE_URL` is set, so they can't reach the live database by mistake.
@@ -150,8 +157,19 @@ The website runs on Render, as a normal Node server like on our computers, and t
    Render generates `JWT_SECRET` itself.
 5. **Check** `https://<our-site>/api/health` (`"database": "ok"`) and `/api/chat/status` (`"ai": true`), sign in, and try the site on a phone.
 
-Online (`NODE_ENV=production`), cookies are HTTPS-only, HSTS is on, and Express trusts Render's proxy so the rate limits see each visitor.
+Online (`NODE_ENV=production`), cookies are HTTPS-only, HSTS is on, and `middlewares/proxies.js` lists the proxies in front of us (Cloudflare, Render) so the rate limits see each visitor.
 The free plans of Render and Neon sleep when nobody visits: open the site a minute before a demo.
+
+### Updating the live site
+
+When a new version changes the database, update Neon **before** pushing (Render deploys `main` by itself).
+`db:update` keeps all the data; never run `db:setup` on the live database, it deletes everything:
+
+```powershell
+$env:DATABASE_URL="postgresql://..."; npm run db:update
+```
+
+Close the terminal after.
 
 ### Admin account
 

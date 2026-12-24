@@ -2,7 +2,7 @@
 // The search on the home page opens this page with ?q= and ?region= in the address.
 
 import * as api from './api.js';
-import { initNav, initCurrency, toast, reveal, esc, dishCard, emptyState } from './ui.js';
+import { initNav, initCurrency, requireSignIn, toast, reveal, esc, dishCard, emptyState } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -147,4 +147,4 @@ async function load() {
 initNav();
 initCurrency();
 renderSkeleton();
-load();
+if (await requireSignIn('.dishes-sec')) load();

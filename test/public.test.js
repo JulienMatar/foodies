@@ -1,13 +1,16 @@
-// the public endpoints (no login): lists, filters, sorting, one item, errors, headers
+// what every logged-in user can read: lists, filters, sorting, one item, errors, headers
+// (access.test.js checks that nothing works without a login)
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestApp, client } = require('./helpers');
+const { startTestApp, client, ACCOUNTS } = require('./helpers');
 
 let app;
 let api;
+let mayaCookie;
 before(async () => {
   app = await startTestApp('public');
   api = client(app.url);
+  mayaCookie = (await api.login(...ACCOUNTS.maya)).setCookie.split(';')[0];
 });
 after(() => app.close());
 
@@ -228,9 +231,9 @@ test('every answer has the security headers, and no X-Powered-By', async () => {
   }
 });
 
-test('caching: lookups are cached, the user data never is', async () => {
-  assert.match((await api.get('/api/regions')).headers.get('cache-control'), /max-age=3600/);
-  assert.match((await api.get('/api/dishes')).headers.get('cache-control'), /max-age=60/);
+test('caching: the browser may keep lists but must ask again, photos are kept 7 days', async () => {
+  assert.match((await api.get('/api/regions')).headers.get('cache-control'), /^private, no-cache$/);
+  assert.match((await api.get('/api/dishes')).headers.get('cache-control'), /^private, no-cache$/);
   assert.match((await api.get('/api/auth/me')).headers.get('cache-control'), /no-store/);
   assert.match((await api.get('/img/cedar.svg')).headers.get('cache-control'), /max-age=604800/);
 });
@@ -243,7 +246,7 @@ test('an unchanged list answers 304 Not Modified with its ETag', async () => {
   // and then the server must send everything again (like the browser's "hard reload")
   const http = require('node:http');
   const status = await new Promise((resolve, reject) => {
-    http.get(`${app.url}/api/restaurants`, { headers: { 'If-None-Match': etag } }, (res) => {
+    http.get(`${app.url}/api/restaurants`, { headers: { 'If-None-Match': etag, Cookie: mayaCookie } }, (res) => {
       res.resume();
       resolve(res.statusCode);
     }).on('error', reject);

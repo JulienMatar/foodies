@@ -226,6 +226,8 @@ h2 .ar, h3 .ar { white-space: nowrap; }
 }
 .empty h3 { font-size: 28px; }
 .empty p { color: var(--muted); max-width: 44ch; }
+.signin-prompt { padding-top: 24px; padding-bottom: 64px; }
+.signin-prompt h2 { font-size: 34px; }
 .dark .empty { background: transparent; border-color: rgba(255, 255, 255, .3); }
 .dark .empty p { color: var(--cedar-soft); }
 

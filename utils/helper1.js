@@ -1,6 +1,6 @@
 // helper1: login tokens (JWT) saved in a cookie
 //
-// after a login we create a JWT (a signed text holding the user's id and role)
+// after a login we create a JWT (a signed text holding the user's id; the role is read in the database)
 // and send it in an httpOnly cookie: the browser sends it back with every request,
 // and JavaScript in the page can't read it (protects it from XSS).
 
@@ -15,12 +15,16 @@ const COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === 'production',  // https only once the site is online
 };
 
+// users.token_version goes up at logout and when the password changes: older tokens then stop working.
+// (0 if npm run db:update was not run yet and the column is missing)
+const tokenVersion = (user) => user.token_version ?? 0;
+
 // creates the token for a user row from the database
 function createToken(user) {
-  return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign({ id: user.id, version: tokenVersion(user) }, process.env.JWT_SECRET, { expiresIn: '7d' });
 }
 
-// returns { id, role } if the token is valid, or null if it's fake, changed or expired
+// returns { id, version } if the token is valid, or null if it's fake, changed or expired
 function readToken(token) {
   try {
     return jwt.verify(token, process.env.JWT_SECRET);
@@ -42,4 +46,4 @@ function publicUser(user) {
   return { id: user.id, name: user.name, email: user.email, role: user.role, created_at: user.created_at };
 }
 
-module.exports = { COOKIE_NAME, COOKIE_OPTIONS, readToken, setLoginCookie, clearLoginCookie, publicUser };
+module.exports = { COOKIE_NAME, COOKIE_OPTIONS, readToken, tokenVersion, setLoginCookie, clearLoginCookie, publicUser };

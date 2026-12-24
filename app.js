@@ -6,7 +6,9 @@ const cookieParser = require('cookie-parser');
 const logger = require('./middlewares/logger');
 const securityHeaders = require('./middlewares/security');
 const { apiLimit } = require('./middlewares/rateLimit');
-const { cacheFor, noStore } = require('./middlewares/cache');
+const { noStore, revalidate } = require('./middlewares/cache');
+const { signInGate } = require('./middlewares/auth');
+const trustedProxies = require('./middlewares/proxies');
 const errorHandler = require('./middlewares/errorHandler');
 const pool = require('./modules/db');
 
@@ -14,6 +16,7 @@ const pool = require('./modules/db');
 const authRoutes = require('./routes/auth.routes');
 const dishesRoutes = require('./routes/dishes.routes');
 const restaurantsRoutes = require('./routes/restaurants.routes');
+const menuRoutes = require('./routes/menu.routes');
 const reviewsRoutes = require('./routes/reviews.routes');
 const favoritesRoutes = require('./routes/favorites.routes');
 const regionsRoutes = require('./routes/regions.routes');
@@ -27,9 +30,9 @@ const app = express();
 // don't tell attackers which framework we use (Express adds "X-Powered-By: Express" by default)
 app.disable('x-powered-by');
 
-// online, the site sits behind the host's proxy (Render, Railway...): trust it so req.ip is the
-// visitor's real IP (needed by the rate limiter) and secure cookies work over https
-if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+// online, the site sits behind proxies: see middlewares/proxies.js.
+// req.ip is then the visitor's real IP, needed by the rate limiter
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', trustedProxies);
 
 // security headers on every answer (see middlewares/security.js)
 app.use(securityHeaders);
@@ -55,7 +58,7 @@ app.use(express.static(path.join(__dirname, 'view'), {
 }));
 
 // GET /api/health -- used by the hosting service to check that the app and the database are up
-app.get('/api/health', async (req, res) => {
+app.get('/api/health', noStore, async (req, res) => {
   try {
     await pool.query('SELECT 1');
     res.json({ status: 'ok', database: 'ok', uptime_s: Math.round(process.uptime()) });
@@ -67,15 +70,19 @@ app.get('/api/health', async (req, res) => {
 // every /api route: at most 600 requests per 15 minutes per visitor
 app.use('/api', apiLimit);
 
-app.use('/api/auth', noStore, authRoutes);
-app.use('/api/dishes', cacheFor(60), dishesRoutes);          // admins rarely change dishes: 1 minute is fine
-app.use('/api/restaurants', restaurantsRoutes);                // scores change with every review: ETag only
+// every /api route below needs a login, except the sign-in routes, and is never kept by a shared cache
+app.use('/api', noStore, signInGate);
+
+app.use('/api/auth', authRoutes);
+app.use('/api/dishes', revalidate, dishesRoutes);
+app.use('/api/restaurants', revalidate, restaurantsRoutes);
+app.use('/api/menu', revalidate, menuRoutes);
 app.use('/api/reviews', reviewsRoutes);
-app.use('/api/favorites', noStore, favoritesRoutes);           // different for every user: never cached
-app.use('/api/regions', cacheFor(3600), regionsRoutes);        // almost never change: 1 hour
-app.use('/api/categories', cacheFor(3600), categoriesRoutes);
-app.use('/api/chat', noStore, chatRoutes);
-app.use('/api/admin', noStore, adminRoutes);
+app.use('/api/favorites', favoritesRoutes);
+app.use('/api/regions', revalidate, regionsRoutes);
+app.use('/api/categories', revalidate, categoriesRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api', utilitiesRoutes); // /api/dish-of-the-day and /api/rates
 
 app.use((req, res) => {

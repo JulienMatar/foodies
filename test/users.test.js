@@ -38,12 +38,12 @@ test('Maya reviews Tawlet; the restaurant scores update', async () => {
 
   await tom.post('/api/restaurants/1/reviews', { rating: 4, tradition_rating: 5 });
 
-  const r = (await visitor.get('/api/restaurants/1')).body;
+  const r = (await tom.get('/api/restaurants/1')).body;
   assert.equal(r.review_count, 2);
   assert.equal(Number(r.avg_rating), 4.5);
   assert.equal(Number(r.tradition_score), 4.5);
 
-  const list = await visitor.get('/api/restaurants/1/reviews');
+  const list = await tom.get('/api/restaurants/1/reviews');
   assert.equal(list.body.length, 2);
   assert.equal(list.body[0].user_id, 3, 'newest first');
   assert.deepEqual(list.body.map((rev) => rev.author), ['Tom', 'Maya'], 'the author name is shown');
@@ -81,15 +81,15 @@ test('delete: not by others, yes by the author or the admin', async () => {
   assert.equal((await maya.delete(`/api/reviews/${mayaReview.id}`)).status, 204);
   assert.equal((await maya.delete(`/api/reviews/${mayaReview.id}`)).status, 404, 'already gone');
 
-  const tomReview = (await visitor.get('/api/restaurants/1/reviews')).body[0];
+  const tomReview = (await tom.get('/api/restaurants/1/reviews')).body[0];
   assert.equal((await admin.delete(`/api/reviews/${tomReview.id}`)).status, 204, 'the admin removes any review');
-  assert.equal((await visitor.get('/api/restaurants/1')).body.review_count, 0);
+  assert.equal((await tom.get('/api/restaurants/1')).body.review_count, 0);
 });
 
 test('top_rated puts the best reviewed restaurant first', async () => {
   await maya.post('/api/restaurants/4/reviews', { rating: 5, tradition_rating: 5 });
   await tom.post('/api/restaurants/6/reviews', { rating: 2, tradition_rating: 3 });
-  const res = await visitor.get('/api/restaurants?sort=top_rated');
+  const res = await tom.get('/api/restaurants?sort=top_rated');
   assert.equal(res.body[0].name, 'Feniqia');
 });
 

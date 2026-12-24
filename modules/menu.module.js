@@ -3,6 +3,17 @@ const pool = require('./db');
 // the menu = the restaurant_dishes table: which restaurant serves which dish, and at what price
 // (price_usd is NUMERIC, which pg sends as a string: ::float makes it a JS number)
 
+// every line of every menu, in one query: the dishes pages show "from $4" on each card.
+// (asking for each restaurant one by one would be an "N+1": 1 request for the list + 1 per restaurant)
+async function findAll() {
+  const { rows } = await pool.query(
+    `SELECT restaurant_id, dish_id, price_usd::float AS price_usd, available
+     FROM restaurant_dishes
+     ORDER BY restaurant_id, dish_id`
+  );
+  return rows;
+}
+
 // the menu of a restaurant, sorted by category then dish name
 async function findByRestaurant(restaurantId) {
   const { rows } = await pool.query(
@@ -53,4 +64,4 @@ async function remove(restaurantId, dishId) {
   return rowCount > 0;
 }
 
-module.exports = { findByRestaurant, add, update, remove };
+module.exports = { findAll, findByRestaurant, add, update, remove };

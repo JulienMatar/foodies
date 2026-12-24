@@ -17,6 +17,7 @@ Table users {
   google_id     varchar(255) [unique, note: 'null unless the user signed in with Google']
   role          varchar(10)  [not null, default: 'user', note: "'user' or 'admin'"]
   created_at    timestamptz  [not null, default: `now()`]
+  token_version integer      [not null, default: 0, note: 'goes up at logout or a new password: older logins stop working']
 
   Note: 'CHECK constraints: every account needs a password_hash or a google_id; email is lowercase; name is not blank.'
 }

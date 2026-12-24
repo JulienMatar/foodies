@@ -2,7 +2,7 @@
 
 import * as api from './api.js';
 import {
-  initNav, initCurrency, toast, reveal,
+  initNav, initCurrency, requireSignIn, toast, reveal,
   esc, icon, price, dishImg, arabic, dietBadges, lowestPrice, placesServing,
 } from './ui.js';
 
@@ -68,4 +68,4 @@ async function loadDishOfTheDay(dishes, menu) {
 
 initNav();
 initCurrency();
-load();
+if (await requireSignIn('.dotd-sec')) load();

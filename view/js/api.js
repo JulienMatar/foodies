@@ -2,23 +2,11 @@
 // The API always sends errors as { "error": "message" },
 // so request() throws an Error carrying that message.
 
-// after an admin change, skip the browser's HTTP cache for a minute
-// (the server lets browsers keep the dishes list 60 seconds), so the change shows at once
-const FRESH_KEY = 'foodies:fresh-until';
-function mustBeFresh() {
-  try {
-    return Number(localStorage.getItem(FRESH_KEY)) > Date.now();
-  } catch {
-    return false; // storage blocked (private mode): the normal cache rules apply
-  }
-}
-
 async function request(path, options = {}) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
       ...options,
-      cache: options.cache ?? (mustBeFresh() ? 'no-store' : 'default'),
       headers: { 'Content-Type': 'application/json', ...options.headers },
     });
   } catch {
@@ -29,6 +17,8 @@ async function request(path, options = {}) {
   if (!res.ok) {
     const err = new Error(body?.error || `Request failed (${res.status})`);
     err.status = res.status; // so a page can react to 401 (not logged in) or 409 (already exists)
+    // the login ended while the page was open: ui.js opens the sign-in window (/auth answers its own 401s)
+    if (res.status === 401 && !path.startsWith('/auth/')) document.dispatchEvent(new CustomEvent('foodies:signin-needed'));
     throw err;
   }
   return body;
@@ -77,15 +67,8 @@ export async function getRestaurantsWithScores() {
   return restaurants.map(withScores);
 }
 
-// every menu row (restaurant_dishes): { restaurant_id, dish_id, price_usd, available },
-// built from the menu that GET /api/restaurants/:id sends for each restaurant
-export async function getMenu() {
-  const restaurants = await getRestaurants();
-  const details = await Promise.all(restaurants.map((r) => getRestaurant(r.id)));
-  return details.flatMap((r) => r.menu.map((m) => ({
-    restaurant_id: r.id, dish_id: m.dish_id, price_usd: m.price_usd, available: m.available,
-  })));
-}
+// every menu line of every restaurant, in one request: { restaurant_id, dish_id, price_usd, available }
+export const getMenu = () => getCached('/menu');
 
 // the restaurants that serve a dish, with its price there (from GET /api/dishes/:id)
 export async function getDishMakers(dishId) {
@@ -179,15 +162,10 @@ export const getChatLogs = (page = 1, limit = 10) => request(`/admin/chat-logs?p
 // the admin page always reads the newest data, never a cached copy
 export const getFresh = (path) => request(path, { cache: 'no-store' });
 
-// every change forgets the saved lists, and the next reads skip the browser cache for a minute
+// every change forgets the saved lists, so the next reads ask the server again
 async function change(method, path, data) {
   const result = await send(method, path, data);
   cache.clear();
-  try {
-    localStorage.setItem(FRESH_KEY, String(Date.now() + 60 * 1000));
-  } catch {
-    // storage blocked: the change is saved anyway, it just shows after a minute
-  }
   return result;
 }
 

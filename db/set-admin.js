@@ -48,7 +48,8 @@ async function setAdmin(pool, { name, email, password, removeDemoUsers = false }
     const { rows } = await client.query(
       `INSERT INTO users (name, email, password_hash, role)
        VALUES ($1, LOWER($2), $3, 'admin')
-       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, role = 'admin'
+       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, role = 'admin',
+         token_version = users.token_version + 1
        RETURNING id, name, email, role`,
       [name.trim(), email, hash]
     );
